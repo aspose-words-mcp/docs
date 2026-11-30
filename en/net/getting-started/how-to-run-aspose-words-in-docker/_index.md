@@ -4,246 +4,340 @@ second_title: Aspose.Words for .NET
 articleTitle: How to Run Aspose.Words in Docker
 linktitle: How to Run Aspose.Words in Docker
 type: docs
-description: "Integrate Aspose.Words functionality into your application using Docker regardless of what technology is in your development stack. Learn how to use Aspose .Words in a Docker container in C#."
+description: "Build and run an Aspose.Words for .NET document converter in Linux, Alpine, or Windows Nano Server Docker containers using matching SkiaSharp native assets."
 weight: 120
 ai_search_scope: words_net
 ai_search_endpoint: "https://docsearch.api.aspose.cloud/ask"
 ai_search_fast_endpoint: "https://docsearch.api.aspose.cloud/search"
 url: /net/how-to-run-aspose-words-in-docker/
-timestamp: 2024-08-19-11-05-36
+timestamp: 2026-11-27-14-24-11
 ---
 
 {{% alert color="grey" %}}
 
 ## Purpose Summary
 
-This page describes how to run Aspose.Words inside Docker containers.
+Run an Aspose.Words for .NET console application in Docker to convert a document to PDF. This article provides examples for Ubuntu Linux, Alpine Linux, and Windows Nano Server with the required native dependencies.
 
 {{% /alert %}}
 
-Microservices, in conjunction with containerization make it possible to easily combine technologies. Docker allows you to easily integrate Aspose.Words functionality into your application, regardless of what technology is in your development stack.
-
-In case you are targeting microservices, or if the main technology in your stack is not .NET, C++ or Java, but you need Aspose.Words functionality, or you already use Docker in your stack, then you may be interested in utilizing Aspose.Words in a Docker container.
+Aspose.Words can create, modify, and render documents inside a container without requiring Microsoft Word to be installed. The examples use .NET 10, Aspose.Words 26.11.0, and x64 containers. The application uses the default save options and accepts paths as arguments, so the same code works on Linux and Windows.
 
 ## Prerequisites
 
-- Docker must be installed on your system. For information on how to install Docker on Windows or Mac, refer to the links in the "See Also" section.
+- Install [Docker Desktop](https://docs.docker.com/desktop/) or Docker Engine for your platform.
+- Install the [.NET 10 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/) to create the project.
+- Prepare an input document. The Windows host examples use `C:\Temp\in.docx`.
+- For licensed conversion, prepare a valid Aspose.Words license. The examples use `C:\Temp\Aspose.Words.NET.lic`. If no license is supplied, Aspose.Words runs in evaluation mode and applies the corresponding evaluation restrictions.
 
-- Also, note that Visual Studio 2017, .NET Core 2.2 SDK is used in the example, provided below.
+Docker Desktop on Windows runs either Linux or Windows containers. Select the mode that matches the Dockerfile before building or running the container. Nano Server requires a Windows host with compatible container support; use Hyper-V isolation when supported and required for host/container version compatibility.
 
+## Select SkiaSharp Native Assets
 
-## Hello World Application
+Modern .NET and .NET Standard builds of Aspose.Words use SkiaSharp for graphics. The managed SkiaSharp dependency is restored with Aspose.Words, but Linux and Nano Server require additional platform-specific native assets to be added to the **application project**.
 
-In this example, you create a simple Hello World console application that makes a “Hello World!” document and saves it in all supported save formats. The application can then be built and run in Docker.
+**Match the version of every `SkiaSharp.NativeAssets.*` package to the resolved SkiaSharp NuGet package version used by Aspose.Words**. Do not install the latest native-assets version independently. After adding or updating Aspose.Words, inspect the dependency tree:
 
-### Creating the Console Application
+```powershell
+dotnet list package --include-transitive
+```
 
-To create the Hello World program, follow the steps below:
-1. Once Docker is installed, make sure that it uses Linux Containers (default). If necessary, select the Switch to Linux containers option from the Docker Desktops menu.
-1. In Visual Studio, create a .NET Core console application.<br>
-![net-console-application](https://lh5.googleusercontent.com/PArWoC8_leOnhtaF-5BMb3b4jHwI3G03WoyMK3bXZpsQKN50YzvEQBwoRniyCWKIcdR0EZGuwn3S8Z0ZK6FQ4cjMSWgH3CwSqReW4bMt-3OjZjrdt9yuWbkMdhyNjwwaaYPC5Ylr)<br>
-1. Install the latest Aspose.Words version from NuGet. SkiaSharp will be installed as a dependency of Aspose.Words.<br>
-![skiasharp-dependency](https://lh3.googleusercontent.com/zWpvB5TLahC_OpJrHDML2131Vj_VK1vryTZBd_C3ZeOBdoUOc2vF_axEvwu9tytaL1maJv3qA2KoyP5fn7ae4_3cL23sXyoLoVysjgu8XEp6l0B2w5hgR9teh95_9mFd9X-4DGNN)<br>
-1. Since the application will be run on Linux, the appropriate native Linux assets must be installed. Start with the Debian base image and install `SkiaSharp.NativeAssets.Linux`.
-1. When all required dependencies are added, write a simple program that creates a “Hello World!” document and saves it in all supported save formats:<br>
+Check `SkiaSharp` in the output, or inspect the dependency group for your target framework on [Aspose.Words on NuGet](https://www.nuget.org/packages/Aspose.Words). Use the NuGet **package version**, not the assembly version reported at runtime.
 
-{{< gist "aspose-words-gists" "47e15ad749897be465deebc2ff3e76dd" "aspose-words-docker.cs" >}}
+The following version ranges show when the SkiaSharp dependency changed, as verified against NuGet metadata through Aspose.Words 26.11.0:
 
-Note that the “TestOut” folder is specified as an output folder for saving output documents. When running the application in Docker, a folder on the host machine will be mounted to this folder in the container. This will enable you to easily view the output generated by Aspose.Words in the Docker container.
+| Aspose.Words version range | Target framework | SkiaSharp dependency / matching native-assets version |
+| --- | --- | --- |
+| >= [26.10.0](https://www.nuget.org/packages/Aspose.Words/26.10.0) | .NET / .NET Standard 2.0 | 4.152.1 |
+| >= [25.6.0](https://www.nuget.org/packages/Aspose.Words/25.7.0), < 26.10.0 | .NET / .NET Standard 2.0 | 3.119.0 |
+| >= [25.2.0](https://www.nuget.org/packages/Aspose.Words/25.2.0), < 25.6.0 | .NET / .NET Standard 2.0 | 3.116.1 |
 
-### Configuring a Dockerfile
+NuGet specifies these as minimum dependency versions. Match native assets to the actual resolved SkiaSharp version and recheck newer Aspose.Words releases.
 
-The next step is to create and configure the Dockerfile.
+Always recheck the resolved version if other dependencies reference SkiaSharp as well.
 
-1. Create the Dockerfile and place it next to the solution file of your application. Keep this file name without extension (the default).
-1. In the Dockerfile, specify:
+### Linux: Standard or NoDependencies?
 
-{{< highlight plain >}}
-FROM mcr.microsoft.com/dotnet/core/sdk:2.2
+Choose **one** of these Linux packages:
+
+| Package | Requirements and use |
+| --- | --- |
+| [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux) | Requires fontconfig: install `libfontconfig1` on Ubuntu/Debian or `fontconfig` on Alpine. |
+| [SkiaSharp.NativeAssets.Linux.NoDependencies](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux.NoDependencies) | Does not require fontconfig. Use this package if you cannot or prefer not to install fontconfig. |
+
+For the standard package on Ubuntu/Debian, install fontconfig **inside the runtime image**, not just on the host or in the build stage:
+
+```dockerfile
+RUN apt-get update && apt-get install -y --no-install-recommends libfontconfig1 \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+For Ubuntu/Debian x64, publish with `linux-x64`. For Alpine x64, use `linux-musl-x64`.
+
+### Windows Nano Server
+
+Add [SkiaSharp.NativeAssets.NanoServer](https://www.nuget.org/packages/SkiaSharp.NativeAssets.NanoServer) with the matching SkiaSharp version. Its x64 native DLL avoids the `CreateFontPackage` dependency on `FONTSUB.dll`, which is unavailable in Nano Server.
+
+See the [SkiaSharp package guide](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/packages.md#platform-packages) for platform details.
+
+## Create the Conversion Application
+
+The following commands work in PowerShell or a shell with the .NET SDK available:
+
+```powershell
+dotnet new console --framework net10.0 --name WordsDocker
+cd WordsDocker
+dotnet add package Aspose.Words --version 26.11.0
+dotnet add package SkiaSharp.NativeAssets.Linux --version 4.152.1
+dotnet add package SkiaSharp.NativeAssets.NanoServer --version 4.152.1
+```
+
+This shared project can be published for either OS, as .NET selects the appropriate native assets for the target runtime. For a Linux-only or Nano Server-only application, add only the native-assets package for that platform.
+
+To use the Linux `NoDependencies` variant instead, replace the Linux package:
+
+```powershell
+dotnet remove package SkiaSharp.NativeAssets.Linux
+dotnet add package SkiaSharp.NativeAssets.Linux.NoDependencies --version 4.152.1
+```
+
+Replace `Program.cs` with:
+
+```csharp
+using Aspose.Words;
+using Aspose.Words.Fonts;
+using Aspose.Words.Loading;
+
+// Supply container paths for the input, output, optional license, and fonts.
+if (args.Length < 2 || args.Length > 4)
+{
+    Console.Error.WriteLine(
+        "Usage: WordsDocker <input> <output> [license-or-dash] [fonts-directory]");
+    return 1;
+}
+
+try
+{
+    // Apply the license before loading the document.
+    if (args.Length >= 3 && args[2] != "-")
+    {
+        License license = new License();
+        license.SetLicense(args[2]);
+    }
+    else
+        Console.WriteLine("Evaluation mode: no license supplied.");
+
+    // Configure the font folder globally before loading any documents.
+    if (args.Length == 4)
+    {
+        if (!Directory.Exists(args[3]))
+            throw new DirectoryNotFoundException(args[3]);
+        FontSettings.DefaultInstance.SetFontsFolder(args[3], true);
+    }
+
+    LoadOptions loadOptions = new LoadOptions { WarningCallback = new ConversionWarnings() };
+    Document document = new Document(args[0], loadOptions);
+
+    // The output extension selects the format; use default save options.
+    string output = Path.GetFullPath(args[1]);
+    Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+    document.Save(output);
+    Console.WriteLine($"Saved: {output}");
+    return 0;
+}
+catch (Exception exception)
+{
+    // Return a failure exit code to Docker.
+    Console.Error.WriteLine(exception);
+    return 1;
+}
+
+sealed class ConversionWarnings : IWarningCallback
+{
+    public void Warning(WarningInfo info)
+    {
+        Console.Error.WriteLine($"Warning [{info.WarningType}]: {info.Description}");
+    }
+}
+```
+
+The optional fourth argument configures a fonts folder through `FontSettings.DefaultInstance`, which is used globally by documents without their own font settings. This replaces the default font sources, so the specified folder should contain all fonts required by the document. Mount that folder into the container and pass its container path. Use `-` for the license argument when supplying fonts without a license.
+
+Containers might not include the fonts used by your document. Aspose.Words substitutes missing fonts, which can change the layout. Supply the required fonts when rendering fidelity matters.
+
+The output extension selects the save format: for example, `.pdf`, `.docx`, or `.png`. By default, saving a document as PNG renders only the first page. Use `SaveOptions` when you need format-specific settings.
+
+Conversion failures return a nonzero exit code; loading and saving warnings are written to standard error.
+
+Create a `.dockerignore` beside `WordsDocker.csproj`:
+
+```text
+**
+!WordsDocker.csproj
+!Program.cs
+!Dockerfile*
+```
+
+This prevents input documents, license files, and build outputs from being included in the image.
+
+## Build a Linux Image
+
+Switch Docker Desktop to **Linux containers**. Create `Dockerfile.linux` beside `WordsDocker.csproj`:
+
+```dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
+WORKDIR /src
+COPY WordsDocker.csproj .
+RUN dotnet restore -r linux-x64
+COPY Program.cs .
+RUN dotnet publish -c Release -r linux-x64 --self-contained false --no-restore -o /publish
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libfontconfig1 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN apt-get update && apt-get install -y libfontconfig1
-COPY . ./
-RUN dotnet publish -c Release -o out
-ENTRYPOINT ["dotnet", "Aspose.Words.Docker.Sample/out/Aspose.Words.Docker.Sample.dll"]
-{{< /highlight >}}
+COPY --from=build /publish .
+ENTRYPOINT ["dotnet", "WordsDocker.dll"]
+```
 
-The above is a simple Dockerfile, which contains the following instructions:
+The `noble` images use Ubuntu 24.04. The runtime stage installs the fontconfig dependency required by `SkiaSharp.NativeAssets.Linux` and includes DejaVu fonts.
 
-- The SDK image to be used. Here it is the .NET Core SDK 2.2 image. Docker will download it when the build is run. The version of SDK is specified as a tag.
-- The working directory, which is specified in the next line.
-- The command to install libfontconfig1 is run in the container. This is required by SkiaSharp.
-- The command to copy everything to container, publish the application, and specify the entry point.
+If you use `SkiaSharp.NativeAssets.Linux.NoDependencies`, remove `libfontconfig1` from the installation command.
 
-### Building and Running the Application in Docker
+### Run from a Windows Host (PowerShell)
 
-Now the application can be built and run in Docker. Open your favorite command prompt, change directory to the folder with the application (folder where the solution file and the Dockerfile are placed) and run the following command:
+Place `in.docx` and, if applicable, `Aspose.Words.NET.lic` in `C:\Temp`. Create a separate output directory:
 
-{{< highlight plain >}}
-docker build -t awtest .
-{{< /highlight >}}
+```powershell
+New-Item -ItemType Directory -Path C:\Temp\words_output -Force
+docker build --pull -f Dockerfile.linux -t words-linux .
+docker run --rm `
+  --mount "type=bind,source=C:\Temp,target=/input,readonly" `
+  --mount "type=bind,source=C:\Temp\words_output,target=/output" `
+  words-linux /input/in.docx /output/out_linux.pdf /input/Aspose.Words.NET.lic
+```
 
-The first time this command is executed it may take longer, since Docker needs to download the required images. Once the previous command is completed, run the following command:
+The output is `C:\Temp\words_output\out_linux.pdf`. To run without a license, omit the last application argument. Any existing file at the specified output path is overwritten.
 
-{{< highlight plain >}}
-docker run --mount type=bind,source=C:\Temp,target=/TestOut --rm awtest from Docker
-{{< /highlight >}}
+### Run from a Linux Host (Bash)
 
-{{% alert color="primary" %}}
+Prepare `in.docx` and the license in an `input` directory beside the project:
 
-Pay attention to the mount argument, because, as mentioned earlier, a folder on the host machine is mounted into the container's folder, to easily see the results of the application execution. Paths in Linux are case sensitive.
+```bash
+mkdir -p output
+docker build --pull -f Dockerfile.linux -t words-linux .
+docker run --rm \
+  --mount "type=bind,source=$(pwd)/input,target=/input,readonly" \
+  --mount "type=bind,source=$(pwd)/output,target=/output" \
+  words-linux /input/in.docx /output/out_linux.pdf /input/Aspose.Words.NET.lic
+```
 
-{{% /alert %}}
+Linux container paths are case-sensitive. Bind-mount source directories must exist before running Docker.
 
-## Images Supporting Aspose.Words
+## Build an Alpine Linux Image
 
-Aspose.Words is available for both .NET Framework and .NET Core. The .NET Core images are much smaller in size than .NET Framework images, which makes the .NET Core the better choice for creating microservices and for use in containers. It is possible to deploy apps to Linux Docker containers (for cross-platform deployment), which are lighter than Windows containers.
+Use the same application and Linux native-assets package. Create `Dockerfile.alpine`:
 
-Official images for the .NET Core SDK are provided for:
+```dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.24 AS build
+WORKDIR /src
+COPY WordsDocker.csproj .
+RUN dotnet restore -r linux-musl-x64
+COPY Program.cs .
+RUN dotnet publish -c Release -r linux-musl-x64 --self-contained false --no-restore -o /publish
 
-- Debian 9 and 10
-- Ubuntu 18.04 and 19.04
-- Alpine 3.7 and 3.9
-- Windows Nano Server
-
-To work with graphics, Aspose.Words for .NET Standard depends on SkiaSharp. This limits the images Aspose.Words can be run on to the following:
-
-- Debian 9 and 10
-- Ubuntu 18.04 and 19.04
-- Alpine 3.9
-
-SkiaSharp does not work on Windows Nano Server due to a lack of some native dependencies, [which is a known issue in SkiaSharp](https://github.com/mono/SkiaSharp/issues/676). The issue will be resolved in 1.68.1.1 version of SkiaSharp. If you need to run Aspose.Words in a Windows container, use the .NET Framework base image with the .NET Framework version of Aspose.Words, which does not depend on SkiaSharp.
-
-SkiaSharp is a wrapper around the native Skia library. The following runtimes are provided in the SkiaSharp NuGet package:
-
-- osx
-- tizen-armel
-- tizen-x86
-- win10-arm
-- win10-x64
-- win10-x86
-- win-x64
-- win-x86
-
-To run it in Linux, you should use additional NuGet packages with the corresponding native assets, such as native builds of Skia library, listed below:
-
-- *SkiaSharp.NativeAssets.Linux* – provides a native Skia build for x64 Debian based Linux distributions.
-- *SkiaSharp.NativeAssets.Linux.NoDependencies* – the package is intended to be used in Linux distributions that do not have the libfontconfig dependency. Tested on RHEL 7 (x64).
-- *Goelze.SkiaSharp.NativeAssets.AlpineLinux* – provides a native Skia build for x64 Alpine Linux 3.9.
-- *Jellyfin.SkiaSharp.NativeAssets.LinuxArm* – provides a native Skia build for arm32 and arm64 Debian based Linux distributions.
-
-## More Examples
-
-1. In the above example, the application was run in an SDK image. SDK images are heavier than runtime images. The example below demonstrates how the Docker file should be modified in order to use the SDK image to build the application, and the runtime image to run it:<br>
-{{< highlight plain >}}
-FROM mcr.microsoft.com/dotnet/core/sdk:2.2 AS build
+FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine3.24
+RUN apk add --no-cache fontconfig freetype libstdc++ icu-libs icu-data-full ttf-dejavu
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
-\# copy csproj and restore as distinct layers
-COPY Aspose.Words.Docker.Sample/*.csproj ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet restore
-\# copy and publish app and libraries
-WORKDIR /app/
-COPY Aspose.Words.Docker.Sample/. ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet publish -c Release -o out
-\# copy to runtime environment
-FROM mcr.microsoft.com/dotnet/core/runtime:2.2 AS runtime
-WORKDIR /app
-\# libfontconfig1 is required to properly work with fonts in Linux.
-RUN apt-get update && apt-get install -y libfontconfig1
-RUN apt install libharfbuzz-icu0
-COPY --from=build /app/Aspose.Words.Docker.Sample/out ./
-ENTRYPOINT ["dotnet", "Aspose.Words.Docker.Sample.dll"]
-{{< /highlight >}}
-2. To run the application in Ubuntu 18.04, the Dockerfile remains practically the same (only the tag is changed):<br>
-{{< highlight plain >}}
-FROM mcr.microsoft.com/dotnet/core/sdk:2.2-bionic AS build
-WORKDIR /app
-\# copy csproj and restore as distinct layers
-COPY Aspose.Words.Docker.Sample/*.csproj ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet restore
-\# copy and publish app and libraries
-WORKDIR /app/
-COPY Aspose.Words.Docker.Sample/. ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet publish -c Release -o out
-\# copy to runtime environment
-FROM mcr.microsoft.com/dotnet/core/runtime:2.2-bionic AS runtime
-WORKDIR /app
-\# libfontconfig1 is required to properly work with fonts in Linux.
-RUN apt-get update && apt-get install -y libfontconfig1
-RUN apt install libharfbuzz-icu0
-COPY --from=build /app/Aspose.Words.Docker.Sample/out ./
-ENTRYPOINT ["dotnet", "Aspose.Words.Docker.Sample.dll"]
-{{< /highlight >}}
-3. To run the application in Alpine Linux, it is required to add the SkiaSharp native assets and use the following Dockerfile:<br>
-{{< highlight plain >}}
-FROM mcr.microsoft.com/dotnet/core/sdk:2.2-alpine3.9 AS build
-WORKDIR /app
-\# copy csproj and restore as distinct layers
-COPY Aspose.Words.Docker.Sample/*.csproj ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet restore
-\# copy and publish app and libraries
-WORKDIR /app/
-COPY Aspose.Words.Docker.Sample/. ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet publish -c Release -o out
-\# copy to runtime environment
-FROM mcr.microsoft.com/dotnet/core/runtime:2.2-alpine3.9 AS runtime
-WORKDIR /app
-\# fontconfig is required to properly work with fonts in Linux.
-RUN apk update && apk upgrade && apk add fontconfig && apk add harfbuzz
-COPY --from=build /app/Aspose.Words.Docker.Sample/out ./
-ENTRYPOINT ["dotnet", "Aspose.Words.Docker.Sample.dll"]
-{{< /highlight >}}
-4. To run the application in RHEL 7, it is required to add the SkiaSharp native assets and use the following Dockerfile:<br>
-{{< highlight plain >}}
-FROM mcr.microsoft.com/dotnet/core/sdk:2.1 AS build
-WORKDIR /app
-\# copy csproj and restore as distinct layers
-COPY Aspose.Words.Docker.Sample/*.csproj ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet restore
-\# copy and publish app and libraries
-WORKDIR /app/
-COPY Aspose.Words.Docker.Sample/. ./Aspose.Words.Docker.Sample/
-WORKDIR /app/Aspose.Words.Docker.Sample
-RUN dotnet publish -c Release -o out
-\# copy to runtime environment
-FROM kkamberta/dotnet-21-rhel7 AS runtime
-WORKDIR /app
-COPY --from=build /app/Aspose.Words.Docker.Sample/out ./
-ENTRYPOINT ["/opt/rh/rh-dotnet21/root/usr/bin/dotnet", "Aspose.Words.Docker.Sample.dll"]
-{{< /highlight >}}
+COPY --from=build /publish .
+ENTRYPOINT ["dotnet", "WordsDocker.dll"]
+```
 
-## See Also
+Build with `docker build --pull -f Dockerfile.alpine -t words-alpine .`. Use the Linux run commands above, replacing `words-linux` with `words-alpine` and the output name with `out_alpine.pdf`.
 
-- [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
-- [Install Docker Desktop on Mac](https://docs.docker.com/desktop/setup/install/mac-install/)
-- [Visual Studio 2017, .NET Core 2.2 SDK](https://docs.microsoft.com/en-us/dotnet/core/install/windows?tabs=netcore22#dependencies)
-- [Switch to Linux containers](https://docs.docker.com/desktop/setup/install/windows-install/#windows-containers) option
-- Install [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux)
-- Additional information on [.NET Core SDK](https://hub.docker.com/r/microsoft/dotnet-sdk)
-- Use additional NuGet packages: [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux), [SkiaSharp.NativeAssets.Linux.NoDependencies](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux.NoDependencies), [Goelze.SkiaSharp.NativeAssets.AlpineLinux](https://www.nuget.org/packages/Goelze.SkiaSharp.NativeAssets.AlpineLinux), [Jellyfin.SkiaSharp.NativeAssets.LinuxArm](https://www.nuget.org/packages/Jellyfin.SkiaSharp.NativeAssets.LinuxArm)
-- [RHEL 7 (x64)](https://hub.docker.com/r/kkamberta/dotnet-21-rhel7)
+Use `linux-musl-x64` for Alpine. When using `Linux.NoDependencies`, you can remove the explicit `fontconfig` package from the installation command, but `ttf-dejavu` still installs it as a dependency. If fontconfig must be avoided, provide fonts without installing `ttf-dejavu` instead.
 
-------
+## Build a Windows Nano Server Image
+
+Switch Docker Desktop to **Windows containers**. Create `Dockerfile.windows`:
+
+```dockerfile
+# escape=`
+FROM mcr.microsoft.com/dotnet/sdk:10.0-windowsservercore-ltsc2022 AS build
+SHELL ["cmd", "/S", "/C"]
+WORKDIR C:\src
+COPY WordsDocker.csproj .
+RUN dotnet restore -p:RuntimeIdentifier=win-x64
+COPY Program.cs .
+RUN dotnet publish -c Release -p:RuntimeIdentifier=win-x64 --self-contained false --no-restore -o C:\publish
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0-nanoserver-ltsc2022
+USER ContainerAdministrator
+WORKDIR C:\app
+COPY --from=build C:\publish .
+ENTRYPOINT ["dotnet", "WordsDocker.dll"]
+```
+
+The Server Core SDK image is used to build the application, while the final image runs it on Nano Server. Both images use LTSC 2022. When changing versions, ensure that the SDK, runtime, and Windows release tags are compatible with each other. Keep the `SkiaSharp.NativeAssets.NanoServer` reference in the application project.
+
+### Build and Run (PowerShell)
+
+Run the following commands on a Windows host that supports Hyper-V isolation:
+
+```powershell
+New-Item -ItemType Directory -Path C:\Temp\nano_output -Force
+docker build --pull --isolation hyperv -f Dockerfile.windows -t words-nano .
+docker run --rm --isolation hyperv `
+  --mount "type=bind,source=C:\Temp,target=C:\input,readonly" `
+  --mount "type=bind,source=C:\Temp\nano_output,target=C:\output" `
+  words-nano C:\input\in.docx C:\output\out_nanoserver.pdf C:\input\Aspose.Words.NET.lic
+```
+
+The output is `C:\Temp\nano_output\out_nanoserver.pdf`. Use process isolation only when your host/container versions are compatible with it. See [Windows container version compatibility](https://learn.microsoft.com/en-us/virtualization/windowscontainers/deploy-containers/version-compatibility).
+
+## Enable OpenType Features with HarfBuzz
+
+To enable [OpenType features with HarfBuzz](https://docs.aspose.com/words/net/enable-opentype-features/) in the Linux images above, install the native HarfBuzz library in the Dockerfile's **runtime stage**:
+
+```dockerfile
+# Ubuntu: add this instruction to Dockerfile.linux after the runtime FROM instruction
+RUN apt-get update && apt-get install -y --no-install-recommends libharfbuzz-dev \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+```dockerfile
+# Alpine: add this instruction to Dockerfile.alpine after the runtime FROM instruction
+RUN apk add --no-cache harfbuzz-dev
+```
+
+Rebuild the Docker image after adding the package.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Docker reports an OS/platform mismatch | Switch to the matching Linux or Windows container engine. |
+| `DllNotFoundException` for `libSkiaSharp` | Add the correct native-assets package, ensure that its version matches the resolved SkiaSharp version, and publish for the correct architecture and runtime identifier (RID). |
+| Missing `libfontconfig.so.1` | Install fontconfig in the Linux runtime image, or select `Linux.NoDependencies`. |
+| Nano Server crashes during graphics/rendering | Confirm that the published `libSkiaSharp.dll` comes from the NanoServer package matching your SkiaSharp version. Publish to a clean directory to avoid stale native DLLs. |
+| Windows container fails to start | Check host/build compatibility and the supported isolation mode. |
+| License/input/output cannot be accessed | Use container paths in application arguments and verify the permissions for the host directories used in bind mounts. |
 
 ## FAQ
 
-1. **Q:** How do I apply an Aspose.Words license when running inside a Docker container?  
-   **A:** Copy the license file into the container (e.g., place it in the project folder) and load it at runtime with `License license = new License(); license.SetLicense("Aspose.Words.lic");`. Ensure the Dockerfile copies the `.lic` file (`COPY Aspose.Words.lic ./`) so it is available to the application.
+1. **How do I apply a license in Docker?**  
+   Mount the folder containing the license file as read-only and pass the container path to `License.SetLicense`, as shown above.
 
-2. **Q:** Can I use the `Document.Print()` method in a Linux‑based Docker container?  
-   **A:** No. Printing relies on Windows GDI+ APIs and is not supported on Linux containers. To print, run the application in a Windows container or on a Windows host outside Docker.
+2. **Which save formats work in containers?**  
+   Aspose.Words supports PDF, DOCX, HTML, XPS, SVG, raster images, and other `SaveFormat` outputs. Test the formats you need with the appropriate native assets on your target image.
 
-3. **Q:** Which output formats are supported when saving a document from Docker?  
-   **A:** Aspose.Words supports all standard formats, including PDF, DOCX, DOC, RTF, HTML, MHTML, EPUB, XPS, JPEG, PNG, BMP, TIFF, and SVG. Use `Document.Save("output.pdf", SaveFormat.Pdf);` or the appropriate `SaveFormat` enum value.
+## See Also
 
-4. **Q:** Do I need to install additional native assets for fonts when using SkiaSharp in Docker?  
-   **A:** Yes. Linux containers require `libfontconfig1` (installed in the Dockerfile with `apt-get install -y libfontconfig1`). For Alpine, install `fontconfig` via `apk add fontconfig`. This provides the native dependencies needed by SkiaSharp for rendering.
-
-5. **Q:** Is my existing Aspose.Words license retro‑compatible with older Aspose.Words versions running in Docker?  
-   **A:** Aspose.Words licenses are forward compatible; a license created for a newer version works with older versions, but not vice‑versa. Ensure the license file is placed in the container and loaded as described above.
+- [Official .NET container images](https://github.com/dotnet/dotnet-docker)
+- [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+- [SkiaSharp native-assets and container guidance](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/packages.md)
+- [SkiaSharp.NativeAssets.Linux](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux)
+- [SkiaSharp.NativeAssets.Linux.NoDependencies](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux.NoDependencies)
+- [SkiaSharp.NativeAssets.NanoServer](https://www.nuget.org/packages/SkiaSharp.NativeAssets.NanoServer)
