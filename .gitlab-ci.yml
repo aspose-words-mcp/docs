@@ -68,35 +68,20 @@ build:
       - .npm-cache/
     policy: pull-push
   before_script:
-    # - *apk_cache_setup
-    - echo "MARY-TEST-123"
-
-    # Diagnostics
-    - date -u
-    - cat /etc/os-release
-    - cat /etc/apt/sources.list.d/debian.sources || true
 
     # Base tools
     - apt-get clean
     - rm -rf /var/lib/apt/lists/*
-    - apt-get update -o Debug::Acquire::gpgv=true
+    - apt-get update
     - apt-get install -y bash curl tar git git-lfs jq
-    - bash --version
 
     # Install Hugo Extended
     - mkdir -p /tmp/hugo
-    - echo "HUGO_DOWNLOAD_URL=$HUGO_DOWNLOAD_URL"
     - curl -L $HUGO_DOWNLOAD_URL -o /tmp/hugo/hugo.tar.gz
     - tar -xzf /tmp/hugo/hugo.tar.gz -C /tmp/hugo
     - mkdir -p $(dirname $HUGO_PATH)
     - mv /tmp/hugo/hugo $HUGO_PATH
     - chmod +x $HUGO_PATH
-
-    # Diagnostics
-    - node --version
-    - npm --version
-    - $HUGO_PATH version
-    - ls -la $HUGO_PATH
     
     - npm config set cache "$CI_PROJECT_DIR/.npm-cache"
     # - sed -i 's/https/http/' /etc/apk/repositories
@@ -113,8 +98,6 @@ build:
     # Git LFS
     - git lfs install --force
     - git lfs pull
-
-    - echo "The current branch is $CI_COMMIT_REF_NAME"
     
     # - git --version
     # - git lfs version
@@ -125,20 +108,16 @@ build:
     # - apk info libstdc++
 
   script:
-    - echo "Navigate to docs template repository location..."
     - mkdir -p "$DOCS_TEMPLATE_CONTAINER_PATH"
     - cd "$DOCS_TEMPLATE_CONTAINER_PATH"
 
-    - echo "Fetch docs template repository..."
     - git clone --depth "$GIT_DEPTH" "https://$DOCS_TEMPLATE_PROJECT_NAME:$DOCS_TEMPLATE_CI_CD_ACCESS_TOKEN@$DOCS_TEMPLATE_GIT_URL" .
 
-    - echo "Checkout template $DOCS_TEMPLATE_BRANCH_NAME branch..."
-    - git checkout "$DOCS_TEMPLATE_BRANCH_NAME"
+    - git fetch origin "$DOCS_TEMPLATE_BRANCH_NAME"
+    - git checkout -B "$DOCS_TEMPLATE_BRANCH_NAME" FETCH_HEAD
 
-    - echo "Replace content path in docs.aspose.com-words.toml..."
     - sed -i "s|../md-words|$CI_PROJECT_DIR|g" ./configs/docs.aspose.com-words.toml
 
-    - echo "Installing project dependencies..."
     - npm ci
 
     - echo "Documentation build started..."
@@ -172,10 +151,6 @@ build:
           echo "ERROR: GITHUB_TOKEN is empty or not set."
           exit 1
       fi
-
-      echo "===== POST-PROCESSING MARKDOWN ====="
-      echo "===== START GIST PROCESSING ====="
-      date
 
       set -o pipefail
 
@@ -380,8 +355,6 @@ build:
       echo "Unique Gists fetched: $gist_count"
       echo "Replaced Gist shortcodes: $replaced_count"
       echo "Failed Gist retrievals: $failed_count"
-      echo "===== END GIST PROCESSING ====="
-      date
 
       echo "===== GIST PROCESSING SUMMARY ====="
       echo "Successfully replaced: $replaced_count"
@@ -407,12 +380,10 @@ build:
 
       echo "HTML files integrity check passed."
 
-    - echo "Compressing generated documentation..."
     - cd "$CI_HOME_FOLDER"
     - mkdir -p "$DOCS_BUILD_OUTPUT_ARCHIVE"
     - tar --warning=all -czf "$DOCS_FULL_ARCHIVE_NAME" "./$DOCS_BUILD_OUTPUT_FOLDER"
     - mv "./$DOCS_FULL_ARCHIVE_NAME" "$DOCS_BUILD_OUTPUT_ARCHIVE/$DOCS_FULL_ARCHIVE_NAME"
-    - echo "Documentation compressed."
 
   artifacts:
     paths:
