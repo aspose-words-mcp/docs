@@ -14,6 +14,14 @@ url: /cpp/mail-merge-template/
 timestamp: 2024-01-31-14-23-37
 ---
 
+{{% alert color="grey" %}}
+
+## Purpose Summary
+
+This page explains how to build and use mail-merge templates for document generation.
+
+{{% /alert %}}
+
 It is common to use a merge template as the base document for a Mail Merge operation either if it is a simple Mail Merge or Mail Merge with regions. Mail merge with regions is more powerful and popular than the simple mail merge. Simple Mail Merge is considered as a particular case of Mail Merge with regions where the region is the entire document. All is explained in the next article “Types of Mail Merge Operation” in more detail.
 
 The template ensures that the text in the output merged document is formatted correctly, and the Mail Merge operation guarantees that the text from the data source is correctly entered into the merge template.
@@ -22,7 +30,7 @@ Aspose.Words provides the ability to create a Mail Merge template to define fixe
 
 ## What is a Mail Merge Template
 
-A Mail Merge template is a personalized document that contains the fixed data and the merged fields where you want the variable text to be. A merge template can be in any format that supports fields, for example, DOC, DOCX, DOT, DOTX, RTF. In addition, you can also use the mustache template that is explained in the article “Mustache Template Syntax” in more detail.
+A Mail Merge template is a personalized document that contains the fixed data and the merged fields where you want the variable text to be. A merge template can be in any format that supports fields, for example, DOC, DOCX, DOT, DOTX, RTF. In addition, you can use a [Mail Merge template from Mustache syntax](/words/cpp/mail-merge-template-from-mustache-syntax/).
 
 You can create a merge template to be a model for new documents, and it should include the main text that needs to be the same for each version of the merged document. Adding merge fields inside the template will represent the personalization data such as names or addresses that are fetched from a data source. A Mail Merge operation will automatically insert the personalization data from your data source to your merge template document.
 
@@ -36,11 +44,11 @@ Use the [DocumentBuilder](https://reference.aspose.com/words/cpp/aspose.words/do
 
 The following code example shows how to create a Mail Merge template:
 
-{{< gist "aspose-words-gists" "d55d8631947d283b1f0da99afa06c492" "cpp-Mail-Merge-MailMergeTemplate-CreateMailMergeTemplate.cpp" >}}
+{{< gist "aspose-words-gists" "ddccf77b5913aa75ccc9ddbc0b9b0937" "create-mail-merge-template.h" >}}
 
 The picture below shows the created template:
 
-<img src="mail-merge-template-1.png" alt="mail_merge_template-aspose-words-cpp" style="width:650px"/>
+<img src="mail-merge-template-1.png" alt="mail_merge_template-cpp" style="width:650px"/>
 
 ## Customize a Mail Merge Template Properties
 
@@ -48,11 +56,11 @@ Aspose.Words allows you to customize your template through many properties. Temp
 
 ### Customize Image Properties
 
-You can specify the image properties using the [ImageFieldMergingArgs](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/imagefieldmergingargs/) class.
+You can specify the image properties using the [ImageFieldMergingArgs](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/imagefieldmergingargs/) class. Note that you can insert an image from a database as described in [Insert Images from a Database](/words/cpp/insert-checkboxes-text-input-or-images-mail-merge/#insert-images-from-a-database).
 
 The following code example shows how to specify the image file name and image size:
 
-{{< gist "aspose-words-gists" "d55d8631947d283b1f0da99afa06c492" "cpp-Mail-Merge-MailMergeFormFields-ImageFieldMerging.cpp" >}}
+{{< gist "aspose-words-gists" "ddccf77b5913aa75ccc9ddbc0b9b0937" "image-field-merging.h" >}}
 
 ### Customize Text Properties
 
@@ -60,13 +68,13 @@ You can use the [get_Text()](https://reference.aspose.com/words/cpp/aspose.words
 
 The following code example shows how to insert Check Boxes or HTML during Mail Merge operation:
 
-{{< gist "aspose-words-gists" "d55d8631947d283b1f0da99afa06c492" "cpp-Mail-Merge-MailMergeFormFields-MailMergeFormFields.cpp" >}}
+{{< gist "aspose-words-gists" "ddccf77b5913aa75ccc9ddbc0b9b0937" "mail-merge-form-fields.h" >}}
 
 {{% alert color="primary" %}}
 
-You can download the sample file of this example from [Aspose.Words GitHub](https://github.com/aspose-words/Aspose.Words-for-C/tree/master/Examples).
+You can download the sample file of this example from [Aspose.Words GitHub](https://github.com/aspose-words/Aspose.Words-for-C/blob/master/Examples/Data/Mail%20merge%20destinations%20-%20Fax.docx).
 
-You can also check the implementation of the `HandleMergeField` class from [Aspose.Words GitHub](https://github.com/aspose-words/Aspose.Words-for-C/tree/master/Examples).
+You can also check the implementation of the `HandleMergeField` class in [Insert Checkboxes and Text Input during Mail Merge](/words/cpp/insert-checkboxes-text-input-or-images-mail-merge/#insert-checkboxes-and-text-input-during-mail-merge).
 
 {{% /alert %}}
 
@@ -74,12 +82,10 @@ You can also check the implementation of the `HandleMergeField` class from [Aspo
 
 * For more details about how to create templates in Microsoft Word manually, please check the [Create a Template](https://support.microsoft.com/en-us/word/save-a-word-document-as-a-template) article in the Microsoft Documentation
 
------- 
-
 ## FAQ
 
 1. **Q:** How do I create a Mail Merge template programmatically in C++?  
-   **A:** Use the `DocumentBuilder` class to build a new `Document`. Insert static text with `Write` or `Writeln`, add merge fields with `InsertField`, and create line breaks with `InsertParagraph`. After building the template, save it (e.g., `builder->get_Document()->Save(u"Template.docx");`). The saved file can then be used as the template for `MailMerge::Execute`.
+   **A:** Use the `DocumentBuilder` class to build a new `Document`. Insert static text with `Write` or `Writeln`, add merge fields with `InsertField`, and start new paragraphs with `InsertParagraph`. After building the template, save it (e.g., `builder->get_Document()->Save(u"Template.docx");`). The saved file can then be used as the template for `MailMerge::Execute`.
 
 2. **Q:** How can I insert an image during a Mail Merge operation?  
    **A:** Implement a custom `IFieldMergingCallback` and handle the `ImageFieldMergingArgs` in its `ImageFieldMerging` method. Set the image file name (`ImageFieldMergingArgs::set_ImageFileName`) and optionally adjust `get_ImageWidth()` and `get_ImageHeight()`. Register the callback with `MailMerge::set_FieldMergingCallback`.
@@ -91,4 +97,4 @@ You can also check the implementation of the `HandleMergeField` class from [Aspo
    **A:** A `Field` has no font or paragraph formatting of its own. Inside `IFieldMergingCallback::FieldMerging`, move a `DocumentBuilder` to the field and insert the text with the formatting you need, e.g., `builder->MoveToMergeField(args->get_DocumentFieldName()); builder->get_Font()->set_Size(12); builder->get_ParagraphFormat()->set_Alignment(ParagraphAlignment::Center); builder->Write(System::ObjectExt::ToString(args->get_FieldValue()));`. These changes affect the inserted text for that specific merge field.
 
 5. **Q:** Do I need to set a license before using Mail Merge in C++?  
-   **A:** Yes. Create an `Aspose::Words::License` object, call `SetLicense` with the path to your `.lic` file, and ensure this code runs before any `Document` or `DocumentBuilder` operations. Without a valid license, the library works in evaluation mode and may add watermarks or limit functionality.
+   **A:** You can run mail merge in evaluation mode. Apply a valid license with `License::SetLicense` before document processing to remove evaluation restrictions.
