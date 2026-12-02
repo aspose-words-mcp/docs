@@ -16,6 +16,14 @@ url: /cpp/advanced-mail-merge-features/
 timestamp: 2024-01-27-14-07-04
 ---
 
+{{% alert color="grey" %}}
+
+## Purpose Summary
+
+This page explains the advanced mail merge features available in Aspose.Words, such as conditional regions, nested mail merge, and more.
+
+{{% /alert %}}
+
 Aspose.Words provides some additional Mail Merge properties and methods that allow you to perform further customization of the Mail Merge process either in simple Mail Merge or Mail Merge with regions.
 
 Advanced Mail Merge features include, but are not limited to, obtaining information about template structure before performing a Mail Merge operation, setting rules for a Mail Merge operation, and cleaning up during a Mail Merge operation. This article will cover only a few properties and examples to show you how to use advanced features.
@@ -34,7 +42,7 @@ You can implement the [Next](https://reference.aspose.com/words/cpp/aspose.words
 
 ### Implement NextIf and SkipIf Fields to Compare Two Expressions
 
-You can use either [NextIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldnextif) field or [SkipIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldskipif/) field if you want to compare two expressions ([right](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldif/) and [left](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldif/get_leftexpression/) expressions) by some [operator](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldskipif/get_comparisonoperator/).
+You can use either [NextIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldnextif/) field or [SkipIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldskipif/) field if you want to compare two expressions ([right](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldif/) and [left](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldif/get_leftexpression/) expressions) by some [operator](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldskipif/get_comparisonoperator/).
 
 **NextIf** field has the same functionality as **Next** field, but it skips to the next row only if the condition is met. You can add **SkipIf** field to your template to exclude records that meet a certain criterion from a mail merge. The following table shows the main difference between NextIf and SkipIf:
 
@@ -42,6 +50,10 @@ You can use either [NextIf](https://reference.aspose.com/words/cpp/aspose.words.
 | -------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | `NextIf` | Aspose.Words will merge the next data record into the current merge document, and all merge fields in the template that are after *NextIf* field will be replaced by values from the next data record rather than the current data record. | Aspose.Words will merge the next data record into a new merge document. |
 | `SkipIf` | Aspose.Words will cancel the current merge document, move to the next data record in the data source, and start a new merge document. | Aspose.Words will continue the current merge document.       |
+
+The following code example shows how to compare two expressions with **NextIf** or **SkipIf**:
+
+{{< gist "aspose-words-gists" "5c23f9f9a360347715de2a3123b0604f" "field-next.h" >}}
 
 ## Obtain Information About Template Structure
 
@@ -53,21 +65,21 @@ You can come across a scenario where you will want to merge data with merge fiel
 
 The following code example shows how to get names of all merge fields in the template:
 
-{{< gist "aspose-words-gists" "d55d8631947d283b1f0da99afa06c492" "cpp-Programming-Documents-Fields-GetFieldNames-GetFieldNames.cpp" >}}
+{{< gist "aspose-words-gists" "5c23f9f9a360347715de2a3123b0604f" "get-field-names.h" >}}
 
 ### Get Information About Merge Regions
 
 You may have a scenario where you want to understand how your template is structured through the specified merge regions. You can use some methods to gather all necessary information about merge regions or to get the merge regions hierarchy in your template, such as the [GetRegionsHierarchy](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mailmerge/getregionshierarchy/) method. You can use the properties and methods of the [MailMergeRegionInfo](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mailmergeregioninfo/) class. The following code example shows how to get merge regions hierarchy:
 
-{{< highlight cpp >}}
+{{< gist "aspose-words-gists" "5c23f9f9a360347715de2a3123b0604f" "get-regions-hierarchy.h" >}}
 
-System::SharedPtr<MailMergeRegionInfo> regionInfo = doc->get_MailMerge()->GetRegionsHierarchy();
+The following code example shows how to get specific merge regions inside your template based on their names:
 
-{{< /highlight >}}
+{{< gist "aspose-words-gists" "5c23f9f9a360347715de2a3123b0604f" "get-regions-by-name.h" >}}
 
 {{% alert color="primary" %}}
 
-You can download the sample file of this example from [Aspose.Words GitHub](https://github.com/aspose-words/Aspose.Words-for-C/tree/master/Examples).
+You can download the sample file of this example from [Aspose.Words GitHub](https://github.com/aspose-words/Aspose.Words-for-C/blob/master/Examples/Data/Mail%20merge%20regions.docx).
 
 {{% /alert %}}
 
@@ -77,7 +89,22 @@ Aspose.Words allows you to automatically map names of fields in your data source
 
 The following code example shows how to add a mapped field using the [Add](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mappeddatafieldcollection/add/) method when a merge field in a template and a data field in a data source have different names:
 
-{{< gist "aspose-words-gists" "d55d8631947d283b1f0da99afa06c492" "cpp-Programming-Documents-Fields-GetFieldNames-MappedDataFields.cpp" >}}
+{{< gist "aspose-words-gists" "5c23f9f9a360347715de2a3123b0604f" "mapped-data-fields.h" >}}
+
+## Related APIs
+
+- **Mail Merge Rule Fields**:
+  - [FieldNext](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldnext/)
+  - [FieldNextIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldnextif/)
+  - [FieldSkipIf](https://reference.aspose.com/words/cpp/aspose.words.fields/fieldskipif/)
+
+- **Template Inspection Methods**:
+  - [MailMerge::GetFieldNames()](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mailmerge/getfieldnames/)
+  - [MailMerge::GetRegionsHierarchy()](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mailmerge/getregionshierarchy/)
+
+- **Data Mapping**:
+  - [MailMerge::get_MappedDataFields()](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mailmerge/get_mappeddatafields/)
+  - [MappedDataFieldCollection::Add()](https://reference.aspose.com/words/cpp/aspose.words.mailmerging/mappeddatafieldcollection/add/)
 
 ------ 
 
