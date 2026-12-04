@@ -1,0 +1,44 @@
+# Aspose.Words for Node.js – Installation
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/installation.md
+
+**Contents:**
+- System requirements
+- Installation via npm
+- Basic usage example
+
+---
+title: "Installation"
+---
+
+**System requirements**  
+Before installing Aspose.Words for Node.js via .NET, ensure your machine meets the [system requirements](/words/nodejs-net/system-requirements/).
+
+**Installation via npm**  
+The recommended method to install Aspose.Words for Node.js is via npm:
+
+```bash
+npm add @aspose/words
+```
+
+**Basic usage example**  
+After installation, import and use the library in your Node.js code:
+
+```js
+const aw = require('@aspose/words');
+
+// Create a Word document.
+var doc = new aw.Document();
+
+// Use a DocumentBuilder instance to add content to the file.
+var builder = new aw.DocumentBuilder(doc);
+
+// Write a new paragraph to the document.
+builder.writeln('This is an example of a Word document created in Node.js');
+
+// Save it as a DOCX file. The output format is automatically determined by the filename extension.
+doc.save('OutputWordDocument.docx');
+```
+
+---

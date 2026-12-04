@@ -1,0 +1,116 @@
+# Aspose.Words for Node.js – Split a Document
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/split-a-document.md
+
+**Contents:**
+- Split a Document Using Different Criteria
+- Split a Document by Headings
+- Split a Document by Sections
+- Splitting by Pages
+- Merge the Split Document with Another File
+
+---
+title: "Split a Document"
+---
+
+**Split a Document Using Different Criteria**
+
+Aspose.Words for Node.js allows splitting EPUB or HTML documents into chapters using various criteria via the `DocumentSplitCriteria` enumeration. Supported criteria include:
+
+- `HeadingParagraph`
+- `SectionBreak`
+- `ColumnBreak`
+- `PageBreak`
+
+Multiple criteria can be combined. When saving to HTML, each chapter becomes a separate HTML file. For EPUB, the output remains a single file, but internal chapter structure is applied for reader applications.
+
+> **Note:** `DocumentSplitCriteria` does not apply when saving to MHTML.
+
+**Split a Document by Headings**
+
+To split a document by heading levels (e.g., Heading 1, Heading 2), use `DocumentSplitCriteria.HEADING_PARAGRAPH` and optionally set `documentSplitHeadingLevel` to restrict splitting to specific heading levels.
+
+Only HTML output supports heading-based splitting; EPUB output remains a single file.
+
+```javascript
+const aspose = require("aspose.words");
+const aw = aspose.aw;
+
+// Load document
+const doc = new aw.Document("input.docx");
+
+// Set split criteria by heading level (e.g., level 1)
+const saveOptions = new aw.saving.HtmlSaveOptions();
+saveOptions.documentSplitCriteria = aw.saving.DocumentSplitCriteria.HEADING_PARAGRAPH;
+saveOptions.documentSplitHeadingLevel = 1;
+
+// Save split parts
+doc.save("output_html/split_by_headings.html", saveOptions);
+```
+
+**Split a Document by Sections**
+
+You can split a document by section breaks using either the `DocumentSplitCriteria.SECTION_BREAK` option (HTML only) or by manually iterating over sections and saving each as a separate document (any format supported).
+
+Using `DocumentSplitCriteria.SECTION_BREAK` (HTML only):
+
+```javascript
+const saveOptions = new aw.saving.HtmlSaveOptions();
+saveOptions.documentSplitCriteria = aw.saving.DocumentSplitCriteria.SECTION_BREAK;
+doc.save("output_html/split_by_sections.html", saveOptions);
+```
+
+Manual section-based splitting (any format):
+
+```javascript
+for (let i = 0; i < doc.sections.count; i++) {
+    const section = doc.sections.get(i);
+    const newDoc = new aw.Document();
+    newDoc.sections.clear();
+    newDoc.sections.add(section.clone());
+    newDoc.save(`output_section_${i}.docx`);
+}
+```
+
+**Splitting by Pages**
+
+Use the `Document.extractPages(index, count)` method to extract specific pages (zero-based index, page count). Output format can be any supported by Aspose.Words (e.g., DOCX, PDF, HTML).
+
+Page-by-page splitting:
+
+```javascript
+const doc = new aw.Document("input.docx");
+
+for (let i = 0; i < doc.getPageInfo().getPageCount(); i++) {
+    const pageDoc = doc.extractPages(i, 1);
+    pageDoc.save(`page_${i + 1}.pdf`);
+}
+```
+
+Splitting by page range (e.g., pages 2–4):
+
+```javascript
+const doc = new aw.Document("input.docx");
+const pageRangeDoc = doc.extractPages(1, 3); // pages 2–4 (0-based index 1, count 3)
+pageRangeDoc.save("pages_2_to_4.pdf");
+```
+
+> **Note:** Layout fidelity may vary depending on document complexity.
+
+**Merge the Split Document with Another File**
+
+After splitting, you can merge parts back together or combine with other documents using `Document.appendDocument()`.
+
+Example: merging two documents:
+
+```javascript
+const doc1 = new aw.Document("part1.docx");
+const doc2 = new aw.Document("part2.docx");
+
+doc1.appendDocument(doc2, aw.ImportFormatMode.KEEP_SOURCE_FORMATTING);
+doc1.save("merged.docx");
+```
+
+This approach works for any combination of split and external documents.
+
+---

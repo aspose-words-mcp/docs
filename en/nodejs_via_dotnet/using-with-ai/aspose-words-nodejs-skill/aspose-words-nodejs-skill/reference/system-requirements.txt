@@ -1,0 +1,42 @@
+# Aspose.Words for Node.js – System Requirements
+
+---
+**URL:** /nodejs-net/system-requirements.md
+
+**Contents:**
+- Supported Operating Systems
+- Node.js Version Requirement
+- Platform Independence
+
+---
+title: "System Requirements"
+---
+
+**Supported Operating Systems**
+
+Aspose.Words for Node.js via .NET currently supports Microsoft Windows x64 platforms, including:
+
+- Windows Server editions: 2012, 2012 R2, 2016, 2019  
+- Desktop versions: Windows 7, 8/8.1, 10, 11  
+- All versions support both x64 and x86 architectures  
+
+macOS and Linux support are planned for December 2025 and November 2025 respectively.
+
+**Node.js Version Requirement**
+
+Minimum required version: **Node.js 14.17.0 or higher**  
+Recommended: Long-Term Support (LTS) versions such as Node.js 18 or 20 for improved performance and security.
+
+**Platform Independence**
+
+The library is self-contained and does not require:
+- Microsoft Word to be installed  
+- .NET runtime or NuGet packages  
+- Any third-party dependencies  
+
+Install via npm:
+```bash
+npm install @aspose/words
+```
+
+---

@@ -1,0 +1,76 @@
+# Aspose.Words for Node.js – Comparison
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/compare-documents.md
+
+**Contents:**
+- Compare Documents
+- Limitations and Supported File Formats
+- Compare Two Documents
+- Specify Advanced Comparing Properties
+
+---
+title: "Compare Documents in Node.js"
+---
+
+**Compare Documents**
+
+Document comparison identifies changes between two documents and represents them as revisions in the first document. Aspose.Words for Node.js via .NET enables programmatic comparison of documents in any supported formats, detecting differences in content, formatting, headers/footers, tables, and more.
+
+The comparison operates at word or character level: if any character in a word changes, the entire word is marked as changed. This functionality is especially useful in legal and financial workflows where tracking document evolution is critical.
+
+**Limitations and Supported File Formats**
+
+- Documents must not contain existing revisions before comparison (a Microsoft Word limitation).
+- Any two documents supported by Aspose.Words can be compared, including those created programmatically.
+- Supported source formats include DOC, DOCX, ODT, RTF, HTML, PDF (as source), and others.
+- The comparison result is always a Word document (DOCX) with revisions.
+
+**Compare Two Documents**
+
+Use the `Document.compare()` method to compare two documents. Differences in the second document relative to the first appear as revisions in the first document.
+
+Documents are considered *equal* only if no revisions are generated — meaning identical text and formatting. Note: differences in styles or metadata (e.g., style definitions) may not produce revisions, even if present.
+
+```javascript
+const aw = require('@aspose/words');
+
+let doc1 = new aw.Document("document1.docx");
+let doc2 = new aw.Document("document2.docx");
+
+doc1.compare(doc2, "Author", new Date());
+
+if (doc1.revisions.count === 0) {
+    console.log("Documents are equal.");
+} else {
+    console.log(`Found ${doc1.revisions.count} revisions.`);
+}
+```
+
+**Specify Advanced Comparing Properties**
+
+Use the `CompareOptions` class to control comparison behavior:
+
+- `ignoreFormatting`: Ignore font, style, and layout changes.
+- `ignoreHeadersAndFooters`: Exclude headers/footers from comparison.
+- `ignoreComments`: Ignore comments.
+- `granularity`: Set change tracking to `BY_CHARACTER` or `BY_WORD`.
+- `target`: Specify which document’s formatting to preserve in the result (`CURRENT`, `TARGET`, or `NONE`).
+
+```javascript
+const aw = require('@aspose/words');
+const comparing = aw.comparing;
+
+let doc1 = new aw.Document("source.docx");
+let doc2 = new aw.Document("modified.docx");
+
+let options = new comparing.CompareOptions();
+options.ignoreFormatting = true;
+options.ignoreHeadersAndFooters = false;
+options.granularity = comparing.Granularity.BY_WORD;
+options.target = comparing.Target.CURRENT;
+
+doc1.compare(doc2, "Author", new Date(), options);
+```
+
+---

@@ -1,0 +1,183 @@
+# Aspose.Words for Node.js – Document Protection and Encryption
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/protect-or-encrypt-a-document.md
+
+**Contents:**
+- Document Protection Options
+- Encrypt a Document
+- Make a Document Read-Only
+- Restrict Document Editing
+- Working with Digital Signatures
+
+---
+title: "Protect or Encrypt a Document"
+---
+
+**Document Protection Options**
+
+Aspose.Words for Node.js via .NET supports the following document protection features, which correspond to Microsoft Word capabilities:
+
+| Feature | Description | Corresponding MS Word Feature |
+|---------|-------------|-------------------------------|
+| Read-Only | Recommends opening the document as read-only or requires a password to modify | Always Open Read-Only / Password to modify |
+| Encrypt a Document | Applies encryption using a password | Encrypt with Password / Password to open |
+| Restrict Editing | Limits editing to specific actions (e.g., comments, form fields, revisions) | Restrict Editing |
+| Digital Signatures | Signs documents to verify authenticity and integrity | Add a Digital Signature |
+
+> **Note:** Aspose.Words does *not* support “Mark as Final” and “Restrict Access”.
+
+**Encrypt a Document**
+
+Encryption transforms readable content into an unreadable format using a password as the encryption key. Only users with the correct password can decrypt and access the document.
+
+Supported Formats and Algorithms:
+
+| Format | Encryption on Load | Encryption on Save |
+|--------|--------------------|--------------------|
+| DOC, DOT | XOR, 40-bit RC4, CryptoAPI RC4 | RC4 (40-bit) |
+| DOCX, DOTX, DOCM, DOTM, FlatOPC, etc. | ECMA-376 Standard / Agile | ECMA-376 Standard (AES128 + SHA1) |
+| ODT, OTT | ODF (Blowfish/AES) | ODF (AES256 + SHA256) |
+| PDF | — | AES-128 / AES-256 |
+
+> **Note:** RTF does *not* support encryption.
+
+Code Example: Encrypt a Document
+
+```javascript
+const Document = require('@aspose/words').Document;
+const OoxmlSaveOptions = require('@aspose/words').OoxmlSaveOptions;
+
+const doc = new Document("input.docx");
+const saveOptions = new OoxmlSaveOptions();
+saveOptions.password = "mypassword";
+doc.save("encrypted.docx", saveOptions);
+```
+
+Check If a Document Is Encrypted
+
+Use `FileFormatInfo.isEncrypted` to detect encryption before loading:
+
+```javascript
+const FileFormatInfo = require('@aspose/words').FileFormatInfo;
+const info = FileFormatInfo.detectFileFormat("input.docx");
+console.log("Is encrypted:", info.isEncrypted);
+```
+
+Open Encrypted Documents
+
+- Without password → throws exception  
+- With password → loads successfully
+
+```javascript
+const doc = new Document("encrypted.docx", { password: "mypassword" });
+doc.save("output.docx");
+```
+
+**Make a Document Read-Only**
+
+Read-only protection allows viewing and copying but prevents modification unless a password is provided.
+
+Key Properties:
+
+- `writeProtection.readOnlyRecommended`: Suggests opening as read-only  
+- `writeProtection.setPassword(password)`: Requires password to modify  
+- `writeProtection.isWriteProtected`: Checks if password protection is applied  
+
+> **Note:** This protection is *not* strong security—it can be bypassed by editing document properties.
+
+Code Example: Set Read-Only
+
+```javascript
+const doc = new Document("input.docx");
+doc.writeProtection.setPassword("password");
+doc.writeProtection.readOnlyRecommended = true;
+doc.save("readonly.docx");
+```
+
+Remove Read-Only Restriction
+
+```javascript
+doc.writeProtection.readOnlyRecommended = false;
+doc.writeProtection.setPassword("");
+doc.save("unprotected.docx");
+```
+
+**Restrict Document Editing**
+
+Restrict editing enforces specific editing permissions using `ProtectionType`:
+
+- `ReadOnly`: No editing allowed  
+- `AllowOnlyComments`: Only comments  
+- `AllowOnlyFormFields`: Only form fields  
+- `AllowOnlyRevisions`: Only tracked changes  
+- `NoProtection`: No restrictions  
+
+All types are password-protected.
+
+Code Example: Apply Password Protection
+
+```javascript
+const ProtectionType = require('@aspose/words').ProtectionType;
+const doc = new Document("input.docx");
+doc.protect(ProtectionType.READ_ONLY, "password");
+doc.save("protected.docx");
+```
+
+Allow Editable Regions in a Protected Document
+
+Use `DocumentBuilder.startEditableRange()` and `endEditableRange()` to define areas where editing is permitted.
+
+```javascript
+const builder = new DocumentBuilder(doc);
+builder.startEditableRange();
+builder.writeln("This section is editable.");
+builder.endEditableRange();
+```
+
+Remove Protection
+
+```javascript
+doc.unprotect(); // removes protection without password
+// or
+doc.unprotect("password"); // removes only if password matches
+```
+
+**Working with Digital Signatures**
+
+Digital signatures verify document authenticity and integrity. Aspose.Words supports signatures on DOC, OOXML, and ODT documents; signing is supported for PDF output.
+
+Detect Digital Signatures:
+
+```javascript
+const FileFormatUtil = require('@aspose/words').FileFormatUtil;
+const info = FileFormatUtil.detectFileFormat("input.docx");
+console.log("Has signature:", info.hasDigitalSignature);
+```
+
+Access and Verify Signatures:
+
+```javascript
+const doc = new Document("signed.docx");
+const signatures = doc.digitalSignatures;
+console.log("All valid:", signatures.isValid);
+for (let i = 0; i < signatures.count; i++) {
+  const sig = signatures[i];
+  console.log("Issuer:", sig.issuerName);
+  console.log("Subject:", sig.subjectName);
+  console.log("Valid:", sig.isValid);
+}
+```
+
+Remove All Signatures:
+
+```javascript
+const DigitalSignatureUtil = require('@aspose/words').DigitalSignatureUtil;
+DigitalSignatureUtil.removeAllSignatures("input.docx", "unsigned.docx");
+```
+
+> **Note:** Only *all* signatures can be removed—individual signatures cannot be selectively removed.
+
+More examples are in a separate *signature.md* file.
+
+---

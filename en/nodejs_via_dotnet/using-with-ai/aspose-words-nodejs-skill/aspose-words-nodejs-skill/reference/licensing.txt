@@ -1,0 +1,94 @@
+# Aspose.Words for Node.js – Licensing and Subscription
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/licensing/
+
+**Contents:**
+- Free Trial or Temporary License
+- Purchased License
+- License Applying Options
+- Load a License from a Buffer Object
+- Apply Metered License
+- Changing the License File Name
+- “Cannot find license filename” Exception
+- Using Multiple Aspose Products
+
+---
+title: "Licensing and Subscription"
+---
+
+**Free Trial or Temporary License**
+
+The evaluation version of Aspose.Words for Node.js via .NET provides full product functionality but inserts an evaluative watermark at the top of the document and limits the maximum document size to a few hundred paragraphs when no license is applied.
+
+To remove these limitations, you can use either:
+
+- **Free Trial**: Same as the purchased version; apply a license via `setLicense()` to unlock full functionality.
+- **Temporary License**: A 30-day license that removes evaluation restrictions. Request it from the [Get a Temporary License](https://purchase.aspose.com/temporary-license/) page.
+
+**Purchased License**
+
+After purchase, apply the license using the `setLicense()` method of the `aspose.words.License` class. This must be done:
+
+- Only once per application domain  
+- Before using any other Aspose.Words classes  
+
+You can apply the license from:
+
+- An explicit file path  
+- A `Buffer` object  
+- A Metered license (public/private key pair)
+
+**Load a License from a File**
+
+```javascript
+const aspose = require("aspose.words");
+const license = new aspose.License();
+license.setLicense("Aspose.Words.NodeJS.NET.lic");
+```
+
+**Load a License from a Buffer Object**
+
+```javascript
+const fs = require("fs");
+const aspose = require("aspose.words");
+const license = new aspose.License();
+const licenseBuffer = fs.readFileSync("Aspose.Words.NodeJS.NET.lic");
+license.setLicense(licenseBuffer);
+```
+
+**Apply Metered License**
+
+Metered licensing bills based on API usage. Requires a stable internet connection.
+
+```javascript
+const aspose = require("aspose.words");
+const metered = new aspose.metered.Metered();
+metered.setMeteredKey("publicKey", "privateKey");
+```
+
+Best Practices:
+- Call `setMeteredKey()` only once per application lifecycle.
+- Keep the library instance alive to ensure accurate consumption tracking.
+
+**Changing the License File Name**
+
+The license file can be renamed arbitrarily. Use the new name when calling `setLicense()`.
+
+**“Cannot find license filename” Exception**
+
+Some browsers append a hidden `.xml` extension to `.lic` files (e.g., `Aspose.Words.NodeJS.NET.lic.xml`). Windows may hide file extensions by default, causing confusion. To resolve:
+
+- Rename the file to remove `.xml`
+- Or disable “Hide extensions for known file types” in Windows Explorer
+
+**Using Multiple Aspose Products**
+
+When using multiple Aspose products (e.g., Aspose.Words and Aspose.Cells):
+
+- Call `setLicense()` separately for each product, even with a shared license file (e.g., `Aspose.Total.lic`)
+- Use fully qualified class names to avoid ambiguity:
+  - `aspose.words.License` for Aspose.Words
+  - `aspose.cells.License` for Aspose.Cells
+
+---

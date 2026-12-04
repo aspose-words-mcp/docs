@@ -1,0 +1,128 @@
+# Aspose.Words for Node.js - AI-powered Features
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/ai-powered-features.md
+
+**Contents:**
+- Supported AI Models
+- Summarize a Document
+- Translate a Document
+- Grammar Checking
+
+---
+title: "AI-powered Features"
+---
+
+**Supported AI Models**
+
+Aspose.Words for Node.js via .NET supports integration with leading AI model providers—including OpenAI, Google, and Anthropic—for document processing tasks such as summarization, translation, and grammar checking.
+
+You can instantiate AI models using static factory methods of the `aw.AI.AiModel` class. Supported model types are defined in the `AiModelType` enumeration.
+
+```javascript
+// Google Gemini models
+let geminiModel = aw.AI.AiModel.createGemini15Flash();
+let geminiProModel = aw.AI.AiModel.createGemini15Pro();
+
+// OpenAI models
+let gptModel = aw.AI.AiModel.createGpt4OMini();
+let gptTurboModel = aw.AI.AiModel.createGpt4Turbo();
+
+// Anthropic models
+let claudeModel = aw.AI.AiModel.createClaude35Haiku();
+```
+
+Before using any AI method, configure the model with the appropriate API key or authentication token:
+
+```javascript
+gptModel.setApiKey("YOUR_OPENAI_API_KEY");
+geminiModel.setApiKey("YOUR_GOOGLE_API_KEY");
+claudeModel.setApiKey("YOUR_ANTHROPIC_API_KEY");
+```
+
+The API keys are held in memory only and are not persisted by Aspose.Words.
+
+**Summarize a Document**
+
+The `summarize` method generates a concise summary of a document’s content using AI models. You can control the summary length via `SummaryOptions.summaryLength`.
+
+```javascript
+const aspose = require("aspose.words");
+const aw = aspose;
+
+// Load document
+let doc = new aw.Document("input.docx");
+
+// Create AI model (e.g., GPT-4o mini)
+let model = aw.AI.AiModel.createGpt4OMini();
+model.setApiKey("YOUR_OPENAI_API_KEY");
+
+// Summarize with default length
+let summary = model.summarize(doc);
+
+// Or specify summary length
+let options = new aw.AI.SummarizeOptions();
+options.summaryLength = aw.AI.SummaryLength.Short;
+let summaryShort = model.summarize(doc, options);
+
+summary.save("summary.docx");
+```
+
+The method returns a new `Document` containing the generated summary.
+
+**Translate a Document**
+
+The `translate` method translates document content into a target language using AI models. It supports over 300 languages, as defined in the `Language` enumeration.
+
+```javascript
+const aspose = require("aspose.words");
+const aw = aspose;
+
+// Load document
+let doc = new aw.Document("input.docx");
+
+// Create AI model (e.g., Gemini 1.5 Flash)
+let model = aw.AI.AiModel.createGemini15Flash();
+model.setApiKey("YOUR_GOOGLE_API_KEY");
+
+// Translate to Arabic
+let translated = model.translate(doc, aw.AI.Language.Arabic);
+
+translated.save("output_ar.docx");
+```
+
+If the source document contains multiple languages, the model attempts to detect and translate each segment individually. Unrecognized fragments remain unchanged in the output.
+
+**Grammar Checking**
+
+The `checkGrammar` method analyzes document text for grammatical errors and returns a corrected version. Corrections can be applied directly or recorded as revisions.
+
+```javascript
+const aspose = require("aspose.words");
+const aw = aspose;
+
+// Load document
+let doc = new aw.Document("input.docx");
+
+// Create AI model (e.g., GPT-4o mini)
+let model = aw.AI.AiModel.createGpt4OMini();
+model.setApiKey("YOUR_OPENAI_API_KEY");
+
+// Check grammar and apply revisions
+let options = new aw.AI.CheckGrammarOptions();
+options.makeRevisions = true;
+
+let result = model.checkGrammar(doc, options);
+
+// Save result
+result.save("output_grammar.docx");
+
+// Check if any issues were found
+if (result.revisions.count === 0) {
+    console.log("No grammar issues detected.");
+}
+```
+
+The method returns a new `Document` with corrections applied or tracked as revisions.
+
+---

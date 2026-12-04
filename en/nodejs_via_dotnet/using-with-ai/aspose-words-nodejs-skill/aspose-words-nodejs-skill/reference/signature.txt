@@ -1,0 +1,89 @@
+# Aspose.Words for Node.js – Sign with Digital Signature
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/working-with-digital-signatures.md
+
+**Contents:**
+- Digital Signatures Overview
+- Digital Signatures are not Preserved on Open and Save
+- Access and Verify Digital Signatures
+- Retrieve the Digital Signature Value
+- Remove Digital Signatures
+
+---
+title: "Working with Digital Signatures"
+---
+
+**Digital Signatures Overview**
+
+A digital signature authenticates a document and ensures its content has not been altered. Aspose.Words for Node.js via .NET supports detecting, validating, retrieving, and removing digital signatures on DOC, OOXML, and ODT documents. Signing generated documents is supported only for PDF output.
+
+> **Note:** Digital signatures are not preserved when a document is loaded and saved using Aspose.Words. This is intentional: saving modifies the document, which invalidates existing signatures. Always check for signatures before processing and inform the user if they will be lost.
+
+**Digital Signatures are not Preserved on Open and Save**
+
+When a document with digital signatures is loaded and saved, the signatures are discarded. To safely process such documents:
+
+1. Use `FileFormatUtil.detectFileFormat()` to check for signatures without loading the full document.
+2. Inspect the `hasDigitalSignature` property of the returned `FileFormatInfo` object.
+
+```javascript
+const fileFormatInfo = AsposeWords.FileFormatUtil.detectFileFormat("Digitally signed.docx");
+if (fileFormatInfo.hasDigitalSignature) {
+    console.log("Document contains digital signatures.");
+}
+```
+
+> **Alternative:** After loading a document, check `document.digitalSignatures.count`.
+
+**Access and Verify Digital Signatures**
+
+Digital signatures are accessed via the `Document.digitalSignatures` collection. Each item is a `DigitalSignature` object. Validate all signatures at once using `isValid`, or validate individually.
+
+```javascript
+const doc = new AsposeWords.Document("Digitally signed.docx");
+const signatures = doc.digitalSignatures;
+
+// Check overall validity
+console.log("All signatures valid:", signatures.isValid);
+
+// Inspect individual signatures
+for (let i = 0; i < signatures.count; i++) {
+    const sig = signatures[i];
+    console.log(`Signature ${i}:`);
+    console.log("  Valid:", sig.isValid);
+    console.log("  Signer:", sig.signerName);
+    console.log("  Time:", sig.signTime);
+}
+```
+
+**Retrieve the Digital Signature Value**
+
+The raw signature bytes can be extracted using the `signatureValue` property.
+
+```javascript
+const doc = new AsposeWords.Document("Digitally signed.docx");
+const signatures = doc.digitalSignatures;
+
+for (let i = 0; i < signatures.count; i++) {
+    const sig = signatures[i];
+    const signatureBytes = sig.signatureValue; // Uint8Array
+    console.log(`Signature ${i} length: ${signatureBytes.length} bytes`);
+}
+```
+
+**Remove Digital Signatures**
+
+All signatures can be removed using `DigitalSignatureUtil.removeAllSignatures()`. Removing a single signature is not supported.
+
+```javascript
+const srcFile = "Digitally signed.docx";
+const dstFile = "Unsigned.docx";
+
+AsposeWords.DigitalSignatureUtil.removeAllSignatures(srcFile, dstFile);
+console.log("All signatures removed and saved to", dstFile);
+```
+
+> **Note:** This operation creates a new file; the original remains unchanged.
+
+---

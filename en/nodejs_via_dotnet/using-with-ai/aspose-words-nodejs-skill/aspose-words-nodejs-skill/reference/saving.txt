@@ -1,0 +1,59 @@
+# Aspose.Words for Node.js – Save a Document
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/save-a-document.md
+
+**Contents:**
+- Save a Document to a File
+- Save a Document to a Stream
+- Specify Save Options
+
+---
+title: "Save a Document in Node.js"
+---
+
+**Save a Document to a File**
+
+Use the `save()` method of the `Document` class with a file name. Aspose.Words determines the save format from the file extension.
+
+```javascript
+const asposewords = require("aspose.words");
+
+// Load a document
+let doc = new asposewords.Document("Document.docx");
+
+// Save to file
+doc.save("Output.pdf");
+```
+
+**Save a Document to a Stream**
+
+Pass a stream object to the `save()` method. The save format must be specified explicitly.
+
+```javascript
+const asposewords = require("aspose.words");
+const fs = require("fs");
+
+let doc = new asposewords.Document("Document.docx");
+
+// Save to stream
+let stream = fs.createWriteStream("Output.docx");
+doc.save(stream, asposewords.SaveFormat.docx);
+```
+
+**Specify Save Options**
+
+Use classes derived from `SaveOptions` (e.g., `PdfSaveOptions`, `ImageSaveOptions`, `DocSaveOptions`, `OoxmlSaveOptions`) to control save behavior.
+
+```javascript
+const asposewords = require("aspose.words");
+
+let doc = new asposewords.Document("Document.docx");
+
+let saveOptions = new asposewords.saving.HtmlSaveOptions();
+saveOptions.setExportRoundtripInformation(true);
+
+doc.save("Output.html", saveOptions);
+```
+
+---
