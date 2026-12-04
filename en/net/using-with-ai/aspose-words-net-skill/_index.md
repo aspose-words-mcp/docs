@@ -61,7 +61,7 @@ The skill package includes the following files:
 | `SKILL.md` | The main entry point, providing an overview of Aspose.Words for .NET and links to the most important documentation topics |
 | `references/getting-started.md` | Setup and configuration instructions for starting with Aspose.Words |
 | `references/configuring.md`    | Configuring fonts, hyphenation, and text shaping             |
-| `references/supported-formats.md*`  | Supported document formats             |
+| `references/supported-formats.md`  | Supported document formats             |
 | `references/licensing.md`  | License types and license applying options            |
 | `references/create-or-load.md`  | Creating or loading a document             |
 | `references/saving.md`    | Saving a document             |
@@ -77,7 +77,6 @@ The skill package includes the following files:
 | `references/ai.md`              | Summarization, grammar checking, and document translation using AI models |
 | `references/protection.md`              | Document protection |
 | `references/printing.md`              | Document printing |
-
 
 {{% alert color="primary" %}}
 
