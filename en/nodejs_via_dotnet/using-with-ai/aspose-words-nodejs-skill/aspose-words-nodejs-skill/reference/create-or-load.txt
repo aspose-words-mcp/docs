@@ -1,0 +1,177 @@
+# Aspose.Words for Node.js – Create or Load a Document
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/create-or-load-a-document.md
+
+**Contents:**
+- Create or Load a Document
+- Create a New Document
+- Load a Document from a File
+- Load a Document from an Array or Buffer
+---
+
+title: "Create, Load, and Configure Document Loading in Node.js"
+---
+
+**Create or Load a Document**
+
+The `Document` class in Aspose.Words for Node.js represents a document loaded into memory. It supports creating blank documents or loading from files, buffers, or arrays.
+
+**Create a New Document**
+
+Calling the `Document` constructor without parameters creates a blank document with one section, one empty paragraph, and default styles (equivalent to Microsoft Word’s “New document”). The default paper size is `PaperSize.Letter`.
+
+```javascript
+const { Document, DocumentBuilder, PaperSize } = require("aspose.words.nodejs");
+
+const doc = new Document();
+const builder = new DocumentBuilder(doc);
+builder.writeln("Hello, World!");
+doc.save("output.docx");
+```
+
+**Load a Document from a File**
+
+Pass the file path as a string to the `Document` constructor. The format is auto-detected from the file extension.
+
+```javascript
+const { Document } = require("aspose.words.nodejs");
+
+const doc = new Document("input.docx");
+doc.save("output.pdf");
+```
+
+**Load a Document from an Array or Buffer**
+
+You can load a document from a `Buffer` or `Array` containing the document bytes.
+
+```javascript
+const fs = require("fs");
+const { Document } = require("aspose.words.nodejs");
+
+const buffer = fs.readFileSync("input.docx");
+const doc = new Document(buffer);
+doc.save("output.docx");
+```
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/detect-file-format-and-check-format-compatibility.md  
+
+**Contents:**
+- Detect File Format and Check Format Compatibility
+- Detect File Format without Loading
+
+---
+title: "Detect File Format and Check Format Compatibility"
+---
+
+**Detect File Format and Check Format Compatibility**
+
+Use `FileFormatUtil.detectFileFormat()` to determine the format of a document without loading it, especially when file extensions may be unreliable.
+
+**Detect File Format without Loading**
+
+The `detectFileFormat()` method reads only the file header and returns a `FileFormatInfo` object. Note: it does not guarantee successful loading.
+
+```javascript
+const { FileFormatUtil } = require("aspose.words.nodejs");
+
+const info = FileFormatUtil.detectFileFormat("document.doc");
+console.log(`Detected format: ${info.loadFormat}`);
+console.log(`Is supported: ${info.loadFormat !== require("aspose.words.nodejs").LoadFormat.Unknown}`);
+console.log(`Is encrypted: ${info.isEncrypted}`);
+```
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/specify-load-options.md  
+
+**Contents:**
+- Set Microsoft Word Version
+- Set Language Preferences
+- Use Temp Folder for Large Documents
+- Set Encoding Explicitly
+- Load Encrypted Documents
+
+---
+title: "Specify Load Options"
+---
+
+Use the `LoadOptions` class to control document loading behavior, such as Microsoft Word version, language preferences, encoding, memory usage, and password handling.
+
+**Set Microsoft Word Version**
+
+Use `mswVersion` to match rendering behavior of a specific Microsoft Word version.
+
+```javascript
+const { Document, LoadOptions, MsWordVersion } = require("aspose.words.nodejs");
+
+const loadOptions = new LoadOptions();
+loadOptions.mswVersion = MsWordVersion.Word2010;
+const doc = new Document("input.docx", loadOptions);
+doc.save("output.pdf");
+```
+
+**Set Language Preferences**
+
+Use `languagePreferences` to match language-specific rendering (e.g., for Japanese, Chinese, etc.).
+
+```javascript
+const { Document, LoadOptions, EditingLanguage } = require("aspose.words.nodejs");
+
+const loadOptions = new LoadOptions();
+loadOptions.languagePreferences = { defaultEditingLanguage: EditingLanguage.Japanese };
+const doc = new Document("input.docx", loadOptions);
+doc.save("output.pdf");
+```
+
+**Use Temp Folder for Large Documents**
+
+To avoid memory exceptions, assign a `tempFolder` path for Aspose.Words to use temporary files.
+
+```javascript
+const { Document, LoadOptions } = require("aspose.words.nodejs");
+
+const loadOptions = new LoadOptions();
+loadOptions.tempFolder = "/tmp/aspose";
+const doc = new Document("large.docx", loadOptions);
+doc.save("output.pdf");
+```
+
+**Set Encoding Explicitly**
+
+Override auto-detected encoding using the `encoding` property.
+
+```javascript
+const { Document, LoadOptions } = require("aspose.words.nodejs");
+
+const loadOptions = new LoadOptions();
+loadOptions.encoding = "windows-1252";
+const doc = new Document("input.txt", loadOptions);
+doc.save("output.docx");
+```
+
+**Load Encrypted Documents**
+
+Use a `LoadOptions` object with the `password` property to open password-protected documents.
+
+```javascript
+const { Document, LoadOptions } = require("aspose.words.nodejs");
+
+const loadOptions = new LoadOptions();
+loadOptions.password = "password123";
+const doc = new Document("encrypted.docx", loadOptions);
+doc.save("output.docx");
+```
+
+To check if a document is encrypted before loading:
+
+```javascript
+const { FileFormatUtil } = require("aspose.words.nodejs");
+
+const info = FileFormatUtil.detectFileFormat("encrypted.docx");
+if (info.isEncrypted) {
+  // Prompt user for password or skip
+}
+```
+
+---

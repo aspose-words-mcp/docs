@@ -1,0 +1,110 @@
+# Aspose.Words for Node.js – Find and Replace
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/find-and-replace.md
+
+**Contents:**
+- Find and Replace Text using Simple String Replacement
+- Find and Replace String using Metacharacters
+- Find and Replace String in Header/Footer of a Document
+- Ignore Text During Find and Replace
+- Customize Find and Replace Operation
+
+---
+title: "Find and Replace in Node.js"
+---
+
+**Find and Replace Text using Simple String Replacement**
+
+Use the `replace()` method to find and replace a string. Returns the number of replacements made.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Replace all occurrences of "CustomerName" with "James Bond"
+let count = doc.getRange().replace("CustomerName", "James Bond", new aspose.words.Replacing.FindReplaceOptions());
+
+console.log(`Replaced ${count} occurrences.`);
+doc.save("output.docx");
+```
+
+**Find and Replace String using Metacharacters**
+
+Metacharacters allow inserting structural breaks in the replacement text.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Replace text with a paragraph break and a page break
+let options = new aspose.words.Replacing.FindReplaceOptions();
+doc.getRange().replace("PlaceholderText", "Replacement text&p&mNew page content", options);
+
+doc.save("output.docx");
+```
+
+**Find and Replace String in Header/Footer of a Document**
+
+Headers and footers can be modified directly using the `HeaderFooter` class.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Access the primary footer and replace text
+const footer = doc.getSections().get(0).getHeadersFooters().get(aspose.HeadersFooters.HEADER_FOOTER_PRIMARY);
+footer.getRange().replace("Old Footer Text", "New Footer Text");
+
+doc.save("output.docx");
+```
+
+**Ignore Text During Find and Replace**
+
+Use `FindReplaceOptions` to exclude certain document elements (e.g., revisions, fields) from replacement.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+const options = new aspose.words.Replacing.FindReplaceOptions();
+options.setIgnoreDeleted(true);   // Skip text marked as deleted
+options.setIgnoreInserted(true);  // Skip inserted text
+options.setIgnoreFields(true);    // Skip field codes
+
+doc.getRange().replace("SearchText", "ReplacementText", options);
+doc.save("output.docx");
+```
+
+**Customize Find and Replace Operation**
+
+Advanced customization options include formatting the replacement text and using regex substitutions.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+const options = new aspose.words.Replacing.FindReplaceOptions();
+options.setApplyFont(new aspose.words.Font());
+options.getApplyFont().setHighlightColor("#FFFF00"); // Highlight in yellow
+
+doc.getRange().replace("Important", "Important", options);
+doc.save("output.docx");
+```
+
+Regex substitution example (using `$1`, `$2`, etc.):
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+const options = new aspose.words.Replacing.FindReplaceOptions();
+options.setUseSubstitutions(true);
+
+// Replace "First Last" with "Last, First"
+doc.getRange().replace("([A-Z][a-z]+) ([A-Z][a-z]+)", "$2, $1", options);
+
+doc.save("output.docx");
+```
+
+---

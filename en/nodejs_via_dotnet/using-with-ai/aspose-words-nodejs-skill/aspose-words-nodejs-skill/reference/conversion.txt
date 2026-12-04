@@ -1,0 +1,222 @@
+# Aspose.Words for Node.js – Conversion
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/convert-a-document.md
+
+**Contents:**
+- Convert a Document
+- Convert a Document to an Image
+- Convert a Document to Excel
+- Convert a Document to HTML, MHTML or EPUB
+- Convert a Document to PDF
+- Convert PDF to Other Document Formats
+
+---
+title: "Convert a Document"
+---
+
+**Convert a Document**
+
+Aspose.Words for Node.js enables conversion between numerous document formats using simple load-and-save operations. Any supported load format can be converted to any supported save format.
+
+The conversion process involves two main steps:
+1. Load the document into a `Document` object using one of its constructors.
+2. Call one of the `save` methods on the `Document` object and specify the desired output format.
+
+You can try the conversion functionality using the [Free online converter](https://products.aspose.app/words/conversion) tool.
+
+Below are examples of popular conversions.
+
+**Convert a Document to an Image**
+
+Documents in any supported load format can be converted to image formats such as JPEG, PNG, or BMP.
+
+The `ImageSaveOptions` class provides control over image conversion:
+- `pageSet`: specify which pages to convert (e.g., first page only)
+- `horizontalResolution`, `verticalResolution`, `scale`: control image dimensions
+- `pixelFormat`, `imageColorMode`, `imageBrightness`, `imageContrast`, `paperColor`: configure image appearance
+- `jpegQuality`, `tiffCompression`: format-specific settings
+
+Example: Convert DOCX to JPEG
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Test File.docx");
+doc.save("output.jpg");
+```
+
+Example: Create a preview of the first page with custom settings
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Test File.docx");
+
+var saveOptions = new aw.Saving.ImageSaveOptions(aw.SaveFormat.Jpeg);
+saveOptions.pageSet = new aw.Saving.PageSet(0); // First page (0-based index)
+saveOptions.scale = 1.5; // 150% size
+saveOptions.jpegQuality = 95;
+
+doc.save("preview.jpg", saveOptions);
+```
+
+**Convert a Document to Excel**
+
+Documents in any supported load format can be saved as XLSX using `XlsxSaveOptions`.
+
+Example: Convert PDF to XLSX
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Pdf Document.pdf");
+doc.save("output.xlsx");
+```
+
+Example: Perform find-and-replace before saving to XLSX
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document();
+var builder = new aw.DocumentBuilder(doc);
+builder.writeln("Ruby bought a ruby necklace.");
+
+var options = new aw.Replacing.FindReplaceOptions();
+options.matchCase = true;
+
+doc.range.replace("Ruby", "Jade", options);
+doc.save("output.xlsx");
+```
+
+Example: Specify compression level
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Document.docx");
+
+var saveOptions = new aw.Saving.XlsxSaveOptions();
+saveOptions.compressionLevel = aw.Saving.CompressionLevel.Maximum;
+
+doc.save("output.xlsx", saveOptions);
+```
+
+**Convert a Document to HTML, MHTML or EPUB**
+
+Documents can be converted to HTML, MHTML, or EPUB using the `save` method with appropriate `SaveFormat` values.
+
+Example: Convert DOCX to HTML
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Test File.docx");
+doc.save("output.html", aw.SaveFormat.Html);
+```
+
+Round-trip information preserves Word features (tabs, comments, headers, footers) during HTML conversion. Enabled by default for HTML (`exportRoundtripInformation = true`), disabled for MHTML and EPUB.
+
+Example: Export round-trip information
+
+```javascript
+const aw = require('@aspose/words');
+
+var doc = new aw.Document("Test File.docx");
+
+var saveOptions = new aw.Saving.HtmlSaveOptions();
+saveOptions.exportRoundtripInformation = true;
+
+doc.save("output.html", saveOptions);
+```
+
+Resource management options:
+- `resourceFolder`: physical folder for all resources (images, fonts, CSS)
+- `fontsFolder`, `imagesFolder`: individual folders for fonts and images
+- `resourceFolderAlias`, `fontsFolderAlias`, `imagesFolderAlias`: URL aliases for resources
+- `exportFontsAsBase64`: embed fonts as Base64 in CSS (HTML only)
+
+**Convert a Document to PDF**
+
+Documents can be converted to PDF with high fidelity using Aspose.Words' layout engine.
+
+Example: Convert DOCX to PDF
+
+```javascript
+const aw = require('@aspose/words');
+
+let doc = new aw.Document("Document.docx");
+doc.save("output.pdf");
+```
+
+Example: Convert to a specific PDF standard (PDF 1.7)
+
+```javascript
+const aw = require('@aspose/words');
+
+let doc = new aw.Document("Document.docx");
+let saveOptions = new aw.Saving.PdfSaveOptions();
+saveOptions.compliance = aw.Saving.PdfCompliance.Pdf17;
+
+doc.save("output.pdf", saveOptions);
+```
+
+Example: Convert images to PDF
+
+```javascript
+const aw = require('@aspose/words');
+
+// JPEG
+let doc = new aw.Document("image.jpg");
+doc.save("output.pdf");
+
+// TIFF (multi-page)
+let doc = new aw.Document("image.tiff");
+doc.save("output.pdf");
+```
+
+**Convert PDF to Other Document Formats**
+
+Aspose.Words supports loading PDF documents and converting them to other formats.
+
+Example: Convert PDF to DOCX
+
+```javascript
+const aw = require('@aspose/words');
+
+let doc = new aw.Document("input.pdf");
+doc.save("output.docx");
+```
+
+`PdfLoadOptions` provides control over PDF loading:
+- `pageCount`, `pageIndex`: specify page range
+- `skipPdfImages`: control image loading
+- `password`: for password-protected PDFs
+
+Example: Load specific pages from a PDF
+
+```javascript
+const aw = require('@aspose/words');
+
+let loadOptions = new aw.loading.PdfLoadOptions();
+loadOptions.pageIndex = 0;
+loadOptions.pageCount = 2; // First two pages
+
+let doc = new aw.Document("input.pdf", loadOptions);
+doc.save("output.docx");
+```
+
+Example: Load a password-protected PDF
+
+```javascript
+const aw = require('@aspose/words');
+
+let loadOptions = new aw.loading.PdfLoadOptions();
+loadOptions.password = "MySecretPassword";
+
+let doc = new aw.Document("protected.pdf", loadOptions);
+doc.save("output.docx");
+```
+
+---

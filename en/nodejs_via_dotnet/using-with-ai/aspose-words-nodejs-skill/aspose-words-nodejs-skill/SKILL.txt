@@ -1,0 +1,147 @@
+---
+name: aspose.words nodejs
+description: "Develop applications with Aspose.Words for Node.js APIs to create, edit, convert, and render Word documents. Automate document comparison, text search and replacement, document merging and splitting, digital signatures, watermark management, and AI-powered tasks such as translation, summarization, and grammar checking. Use this documentation when building, integrating, or troubleshooting document processing solutions."
+---
+
+# Aspose.Words for Node.js via .NET Skill
+
+This skill provides AI assistants with structured guidance for working with the Aspose.Words for Node.js API, including documentation, code examples, and implementation best practices.
+
+Load this skill whenever a request involves Aspose.Words APIs, document processing operations, or Word document automation.
+
+## When to Use This Skill
+
+- **Document conversion**: Convert between DOCX, PDF, HTML, Markdown, EPUB, XLSX, and image formats (e.g., for report generation, content migration, or web publishing).
+- **Document automation**: Generate dynamic documents (e.g., contracts, invoices, letters) from templates or data sources.
+- **Document comparison & review**: Track changes between document versions (e.g., legal drafts, policy updates).
+- **Document merging/splitting**: Combine multiple documents or split large documents by sections, headings, or pages.
+- **Content manipulation**: Perform find-and-replace, insert content at bookmarks, add watermarks, or restrict editing.
+- **AI-enhanced processing**: Summarize, translate, or correct grammar in documents using integrated AI models.
+- **Document protection**: Encrypt documents with passwords, apply read-only or editing restrictions, or verify/remove digital signatures.
+- **Format validation**: Detect file formats and compatibility before processing.
+
+## Example User Requests
+
+- Convert DOCX to PDF with Aspose.Words for Node.js
+- Convert a PDF invoice to DOCX and replace placeholders with customer data
+- Compare two legal contracts and highlight all changes as revisions
+- Compare two Word documents
+- Replace text or insert content into a Word document
+- Merge multiple DOCX files into a single document
+- Split a document into separate files by section or page
+- Split a 100-page EPUB into chapter-level HTML files using heading styles
+- Add a watermark to a document
+- Apply a digital signature to a document
+- Translate a document using the Aspose.Words AI
+- Summarize a document using the Aspose.Words AI
+- Check grammar in a document using the Aspose.Words AI
+- Which document formats can Aspose.Words for Node.js read, write, and convert?
+
+## Installation
+
+Install via npm (Node.js 14.17.0+ required; LTS versions like 18 or 20 recommended):
+
+```bash
+npm add @aspose/words
+```
+
+The library is self-contained—no Microsoft Word, .NET runtime, or third-party dependencies are required.
+
+## Licensing
+
+Aspose.Words for Node.js via .NET requires a license for production use. You can apply a license using a file or stream object.
+
+**Load a License from a File**
+
+```javascript
+const aspose = require("aspose.words");
+const license = new aspose.License();
+license.setLicense("Aspose.Words.NodeJS.NET.lic");
+```
+
+**Load a License from a Buffer Object**
+
+```javascript
+const fs = require("fs");
+const aspose = require("aspose.words");
+const license = new aspose.License();
+const licenseBuffer = fs.readFileSync("Aspose.Words.NodeJS.NET.lic");
+license.setLicense(licenseBuffer);
+```
+
+## Namespaces
+
+| Namespace | Purpose |
+|-----------|---------|
+| `aw` (or `aspose.words`) | Main entry point; contains core classes like `Document`, `DocumentBuilder`, `Section`, `Paragraph`, `Run`. |
+| `aw.AI` | AI-powered features: `AiModel`, `SummaryOptions`, `TranslateOptions`, `CheckGrammarOptions`. |
+| `aw.Saving` | Save options: `PdfSaveOptions`, `HtmlSaveOptions`, `ImageSaveOptions`, `XlsxSaveOptions`, `MarkdownSaveOptions`, etc. |
+| `aw.loading` | Load options: `LoadOptions`, `PdfLoadOptions`, `MsWordVersion`, `EditingLanguage`. |
+| `aw.comparing` | Document comparison: `CompareOptions`, `Granularity`, `Target`. |
+| `aw.Replacing` | Find-and-replace: `FindReplaceOptions`, metacharacter support (`&p`, `&b`, `&m`, `&l`, `&&`). |
+| `aw.HeadersFooters` | Header/footer access and manipulation. |
+| `aw.ImportFormatMode` | Controls style handling during insert/append: `KEEP_SOURCE_FORMATTING`, `USE_DESTINATION_STYLES`, `KEEP_DIFFERENT_STYLES`. |
+| `aw.ProtectionType` | Document protection modes: `READ_ONLY`, `ALLOW_ONLY_COMMENTS`, `ALLOW_ONLY_FORM_FIELDS`, etc. |
+| `aw.metered.Metered` | Metered licensing API. |
+| `aw.DigitalSignatureUtil` | Digital signature management (remove all signatures). |
+
+## Quick Reference
+
+| Feature | Key API | Example |
+|---------|---------|---------|
+| **Create/Load** | `new Document()`, `new Document(path/buffer)` | `let doc = new aw.Document("input.docx");` |
+| **Save** | `doc.save(path, options?)` | `doc.save("output.pdf");` |
+| **Convert to PDF** | `PdfSaveOptions` | `doc.save("out.pdf", new aw.Saving.PdfSaveOptions({ compliance: aw.Saving.PdfCompliance.Pdf17 }));` |
+| **Convert to HTML** | `HtmlSaveOptions` | `doc.save("out.html", new aw.Saving.HtmlSaveOptions({ exportRoundtripInformation: true }));` |
+| **Convert to Markdown** | `MarkdownSaveOptions` | `doc.save("out.md", new aw.Saving.MarkdownSaveOptions({ imagesFolder: "./img" }));` |
+| **Convert to Excel** | `XlsxSaveOptions` | `doc.save("out.xlsx", new aw.Saving.XlsxSaveOptions());` |
+| **AI Summarize** | `AiModel.summarize()` | `let summary = model.summarize(doc, new aw.AI.SummarizeOptions({ summaryLength: aw.AI.SummaryLength.Short }));` |
+| **AI Translate** | `AiModel.translate()` | `let translated = model.translate(doc, aw.AI.Language.Arabic);` |
+| **AI Grammar Check** | `AiModel.checkGrammar()` | `let result = model.checkGrammar(doc, new aw.AI.CheckGrammarOptions({ makeRevisions: true }));` |
+| **Compare Documents** | `doc1.compare(doc2, author, date, options?)` | `doc1.compare(doc2, "Author", new Date(), new aw.comparing.CompareOptions());` |
+| **Append Document** | `doc.appendDocument(src, mode)` | `doc.appendDocument(src, aw.ImportFormatMode.KEEP_SOURCE_FORMATTING);` |
+| **Insert at Bookmark** | `builder.moveToBookmark()`, `builder.insertDocument()` | `builder.moveToBookmark("BM"); builder.insertDocument(src, mode);` |
+| **Split by Pages** | `doc.extractPages(index, count)` | `doc.extractPages(0, 1).save("page1.pdf");` |
+| **Find & Replace** | `range.replace(pattern, replacement, options?)` | `doc.getRange().replace("{{Name}}", "John", options);` |
+| **Add Watermark** | `doc.getWatermark().setText()` / `.setImage()` | `doc.getWatermark().setText("CONFIDENTIAL", options);` |
+| **Protect Document** | `doc.protect(type, password)` | `doc.protect(aw.ProtectionType.ALLOW_ONLY_COMMENTS, "pwd");` |
+| **Encrypt Document** | `saveOptions.setPassword()` | `saveOptions.setPassword("secret"); doc.save("out.docx", saveOptions);` |
+| **Digital Signatures** | `doc.digitalSignatures`, `DigitalSignatureUtil.removeAllSignatures()` | `if (doc.digitalSignatures.isValid) { ... }` |
+
+## Reference Files
+
+This skill includes comprehensive documentation in `references/`:
+
+- **supported-formats.md** – supported document formats
+- **licensing.md** – license types and license applying options
+- **installation.md** – how to install Aspose.Words for Python
+- **system-requirements.md** – system requirements
+- **create-or-load.md** – creating or loading a document
+- **saving.md** – saving a document
+- **conversion.md** – converting a document from one format to another
+- **comparison.md** – comparison documents to detected changes: insertions, deletions, and modifications
+- **replacement.md** – search and replace functionality
+- **merge.md** – merging multiple documents into one
+- **splitting.md** – splitting a large document by various split criteria
+- **signature.md** – digital signing of documents
+- **watermark.md** – adding or removing watermarks in documents
+- **ai.md** – summarization, grammar checking, and document translation using AI models
+- **protection.md** – document protection
+
+Open the relevant reference file when detailed documentation is needed.
+
+## Resources
+
+- **Official Aspose.Words for Python documentation**: https://docs.aspose.com/words/nodejs-net/
+- **API Reference**: https://reference.aspose.com/words/nodejs-net/
+- **Product Page**: [https://products.aspose.com/words/nodejs-net/](https://products.aspose.com/words/nodejs-net/)
+
+## Notes for AI Agents
+
+- Prefer examples that use the official Aspose.Words for Node.js APIs.
+- Provide short and clear code snippets when possible.
+- Use the references directory to retrieve detailed documentation.
+- If a feature is not covered in this file, check the corresponding reference file.
+- Always include the correct module for the feature being used (e.g., aspose.words.rendering, aspose.words.comparing).
+- Always use the module specified in the feature documentation file.
+- Do not rely on `aspose.words` namespace alone when feature-specific APIs are required.

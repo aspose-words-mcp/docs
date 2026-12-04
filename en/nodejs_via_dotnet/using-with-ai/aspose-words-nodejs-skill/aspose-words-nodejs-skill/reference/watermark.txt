@@ -1,0 +1,100 @@
+# Aspose.Words for Node.js – Watermark
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/working-with-watermark.md
+
+**Contents:**
+- How to Add a Watermark to a Document
+- Add Text Watermark
+- Add Image Watermark
+- Remove Watermark from a Document
+
+---
+title: "Working with Watermark"
+---
+
+**How to Add a Watermark to a Document**
+
+A watermark is a background image displayed behind the document text. Aspose.Words for Node.js via .NET supports text and image watermarks via the `Watermark` class and related options classes.
+
+The `WatermarkType` enumeration defines three types: `Text`, `Image`, and `None`.
+
+**Add Text Watermark**
+
+Use `TextWatermarkOptions` to configure font, color, layout, and other properties, then apply the watermark using `watermark.setText()`.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Create text watermark options
+const options = new aspose.words.TextWatermarkOptions();
+options.setFontFamily("Arial");
+options.setFontSize(36);
+options.setColor("#d0d0d0");
+options.setLayout(aspose.words.WatermarkLayout.DIAGONAL);
+options.setSemitransparent(true);
+
+// Apply text watermark
+doc.getWatermark().setText("CONFIDENTIAL", options);
+
+// Save document
+doc.save("output.docx");
+```
+
+**Add Image Watermark**
+
+Use `ImageWatermarkOptions` to set scale and washout behavior, then call `watermark.setImage()` with an image file path, `Buffer`, or stream.
+
+```javascript
+const aspose = require("aspose.words");
+const fs = require("fs");
+const doc = new aspose.Document("input.docx");
+
+// Load image as Buffer
+const imageBytes = fs.readFileSync("watermark.png");
+
+// Configure image options
+const options = new aspose.words.ImageWatermarkOptions();
+options.setScale(0.5);
+options.setIsWashout(true);
+
+// Apply image watermark
+doc.getWatermark().setImage(imageBytes, options);
+
+// Save document
+doc.save("output.docx");
+```
+
+**Remove Watermark from a Document**
+
+To remove a watermark added via the `Watermark` API, call `watermark.remove()`.
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Remove watermark added via Watermark API
+doc.getWatermark().remove();
+
+doc.save("output.docx");
+```
+
+If the watermark was added as a named `Shape`, locate and remove it by name:
+
+```javascript
+const aspose = require("aspose.words");
+const doc = new aspose.Document("input.docx");
+
+// Remove named watermark shape
+doc.getChildNodes(aspose.words.NodeType.SHAPE, true).forEach(shape => {
+  const s = shape.asShape();
+  if (s.getName() === "MyWatermark") {
+    s.remove();
+  }
+});
+
+doc.save("output.docx");
+```
+
+---

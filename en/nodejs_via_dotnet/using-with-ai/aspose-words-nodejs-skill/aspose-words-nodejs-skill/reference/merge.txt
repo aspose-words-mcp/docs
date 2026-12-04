@@ -1,0 +1,122 @@
+# Aspose.Words for Node.js – Merge Documents
+
+---
+**URL:** https://docs.aspose.com/words/nodejs-net/insert-and-append-documents.md
+
+**Contents:**
+- Insert a Document
+- Insert a Document at Bookmark
+- Append a Document
+- Import and Insert Nodes Manually
+- Common Properties for Insert and Append Documents
+
+---
+title: "Insert and Append Documents"
+---
+
+**Insert a Document**
+
+Aspose.Words represents a document as a tree of nodes. Inserting one document into another involves copying nodes from the source document tree to the destination.
+
+You can insert a document at the current cursor position using `DocumentBuilder.insertDocument()` or `DocumentBuilder.insertDocumentInline()`.
+
+- `insertDocument()` inserts the source document as a separate section, preserving its page setup, headers, and footers.
+- `insertDocumentInline()` merges the source content into the current paragraph as inline nodes.
+
+```javascript
+// Using insertDocument
+const srcDoc = new Document("source.docx");
+const dstDoc = new Document();
+const builder = new DocumentBuilder(dstDoc);
+builder.insertDocument(srcDoc, ImportFormatMode.KeepSourceFormatting);
+dstDoc.save("result.docx");
+```
+
+```javascript
+// Using insertDocumentInline
+const srcDoc = new Document("source.docx");
+const dstDoc = new Document();
+const builder = new DocumentBuilder(dstDoc);
+builder.moveToDocumentEnd();
+builder.insertDocumentInline(srcDoc, ImportFormatMode.UseDestinationStyles);
+dstDoc.save("result.docx");
+```
+
+**Insert a Document at Bookmark**
+
+To insert content at a specific bookmark, move the builder to the bookmark and call `insertDocument()`.
+
+```javascript
+const srcDoc = new Document("source.docx");
+const dstDoc = new Document("destination.docx");
+const builder = new DocumentBuilder(dstDoc);
+builder.moveToBookmark("MyBookmark");
+builder.insertDocument(srcDoc, ImportFormatMode.KeepSourceFormatting);
+dstDoc.save("result.docx");
+```
+
+> **Note:** The bookmark should not enclose multiple paragraphs or text that you want preserved in the final document.
+
+**Append a Document**
+
+Use `Document.appendDocument()` to add a document at the end of another.
+
+```javascript
+const dstDoc = new Document("destination.docx");
+const srcDoc = new Document("source.docx");
+dstDoc.appendDocument(srcDoc, ImportFormatMode.KeepSourceFormatting);
+dstDoc.save("result.docx");
+```
+
+> **Note:** `appendChild()` is a node-level method (e.g., appending a paragraph to a body), not for appending entire documents.
+
+**Import and Insert Nodes Manually**
+
+To insert specific nodes (e.g., sections or paragraphs), first import them using `importNode()`, then insert using `insertAfter()`, `insertBefore()`, or `appendChild()`.
+
+```javascript
+const srcDoc = new Document("source.docx");
+const dstDoc = new Document("destination.docx");
+
+// Import a section from source
+const importedSection = dstDoc.importNode(srcDoc.getFirstSection(), true);
+
+// Insert after the last section
+dstDoc.getSections().appendChild(importedSection);
+
+dstDoc.save("result.docx");
+```
+
+> **Note:** `importNode()` creates a copy suitable for insertion into the destination document. Content is imported section by section, preserving page setup, headers, and footers.
+
+**Common Properties for Insert and Append Documents**
+
+Both `insertDocument()` and `appendDocument()` accept `ImportFormatMode` and `ImportFormatOptions`:
+
+- **ImportFormatMode**:
+  - `UseDestinationStyles`: Apply destination document styles.
+  - `KeepSourceFormatting`: Preserve source styles.
+  - `KeepDifferentStyles`: Keep both source and destination styles where conflicts occur.
+
+- **ImportFormatOptions**:
+  - `ignoreHeaderFooter`: Exclude headers/footers.
+  - `ignoreTextBoxes`: Exclude text boxes.
+  - `keepSourceNumbering`: Preserve numbering.
+  - `mergePastedLists`: Merge pasted lists with existing ones.
+  - `smartStyleBehavior`: Apply smart style resolution.
+
+You can control section appearance using `Section` and `PageSetup` (e.g., `sectionStart`, `orientation`, `restartPageNumbering`), but these do not affect how documents are joined—only how the result is displayed.
+
+```javascript
+const srcDoc = new Document("source.docx");
+const dstDoc = new Document("destination.docx");
+
+// Ensure source starts on a new page
+const srcSection = srcDoc.getFirstSection();
+srcSection.getPageSetup().setSectionStart(SectionStart.NEW_PAGE);
+
+dstDoc.appendDocument(srcDoc, ImportFormatMode.KeepSourceFormatting);
+dstDoc.save("result.docx");
+```
+
+---
