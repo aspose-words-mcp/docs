@@ -60,7 +60,7 @@ The skill package includes the following files:
 | ------------------------------------- | ------------------------------------------------------------ |
 | `SKILL.md` | The main entry point, providing an overview of Aspose.Words for C++ and links to the most important documentation topics |
 | `references/system-requirements.md`    | System requirements             |
-| `references/supported-formats.md*`  | Supported document formats             |
+| `references/supported-formats.md`  | Supported document formats             |
 | `references/licensing.md`  | License types and license applying options            |
 | `references/installation.md` | How to install Aspose.Words for Python |
 | `references/create-or-load.md`  | Creating or loading a document             |
@@ -75,7 +75,6 @@ The skill package includes the following files:
 | `references/watermark.md`       | Adding or removing watermarks in documents                   |
 | `references/ai.md`              | Summarization, grammar checking, and document translation using AI models |
 | `references/protection.md`              | Document protection |
-
 
 {{% alert color="primary" %}}
 
